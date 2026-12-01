@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- One class per section, without UI: reads / plans / writes through IDirectory. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Deckside.Operations</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Deckside.Core\Deckside.Core.csproj" />
+    <ProjectReference Include="..\Deckside.Directory\Deckside.Directory.csproj" />
+  </ItemGroup>
+</Project>

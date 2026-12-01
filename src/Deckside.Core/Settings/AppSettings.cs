@@ -117,6 +117,22 @@ public sealed record OffboardingSettings
 
 public sealed record ReportSettings
 {
+    /// <summary>Where the reports read from. Empty = the master OU. Reports only read, so it may be any OU.</summary>
+    public string BaseOU { get; init; } = "";
+
+    /// <summary>OUs left out of the reports, with everything below them (e.g. archived accounts).</summary>
+    public IReadOnlyList<string> ExcludedOUs { get; init; } = [];
+
+    /// <summary>
+    /// Date of the last change of <c>userAccountControl</c> from the replication metadata, as "disabled since".
+    /// More precise than <c>whenChanged</c> (which any change moves), but one extra read per disabled object.
+    /// </summary>
+    public bool PreciseDisableDate { get; init; } = true;
+
+    /// <summary>Operating systems reported as unsupported (text contained in <c>operatingSystem</c>, ignoring case).</summary>
+    public IReadOnlyList<string> UnsupportedOs { get; init; } =
+        ["Windows XP", "Windows Vista", "Windows 7", "Windows 8", "Server 2003", "Server 2008", "Server 2012"];
+
     public int InactiveDays { get; init; } = 90;
 
     public int ExpiryWarningDays { get; init; } = 14;

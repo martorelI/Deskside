@@ -28,5 +28,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Deckside.Core\Deckside.Core.csproj" />
     <ProjectReference Include="..\Deckside.Directory\Deckside.Directory.csproj" />
+    <ProjectReference Include="..\Deckside.Operations\Deckside.Operations.csproj" />
+    <ProjectReference Include="..\Deckside.Reports\Deckside.Reports.csproj" />
   </ItemGroup>
 </Project>

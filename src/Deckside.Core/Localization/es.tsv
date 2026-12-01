@@ -1,42 +1,101 @@
 # Spanish texts of Deckside.Core: English<TAB>Spanish (no accents, as in Rackside's es.tsv).
+"Disabled since" is the last change of userAccountControl (replication metadata) or, if it could not be read, whenChanged.	"Deshabilitado desde" es el ultimo cambio de userAccountControl (metadatos de replicacion) o, si no se pudo leer, whenChanged.
+(none)	(ninguna)
 Account	Cuenta
+Account expires	Caducidad de la cuenta
 Add it to the groups.	Agregarla a los grupos.
 An object already exists with the DN {0}	Ya existe un objeto con el DN {0}
 Assign / change profile	Asignar / cambiar perfil
 Attributes	Atributos
+Bad attempts	Intentos fallidos
+badPwdCount is kept per domain controller and is not replicated: the value is the one of the DC that was asked.	badPwdCount se guarda por controlador de dominio y no se replica: el valor es el del DC consultado.
+Base OU	OU base
 Choose at least one profile.	Elige al menos un perfil.
+Computer	Equipo
 Computers	Equipos
+Computers read	Equipos leidos
 Create computer	Alta de equipo
 Create the account disabled (userAccountControl = 514).	Crear la cuenta deshabilitada (userAccountControl = 514).
 Create user	Alta de usuario
+Created	Creado
+Days disabled	Dias deshabilitado
+Days expired	Dias caducada
+Days inactive	Dias inactivo
+Days left	Dias restantes
 Deckside does not write the attribute {0}.	Deckside no escribe el atributo {0}.
+Department	Departamento
+Description	Descripcion
 Disable and move	Deshabilitar y mover
+Disabled since	Deshabilitado desde
+Disabled users and computers	Usuarios y equipos deshabilitados
+Domain report	Reporte del dominio
 Enable the account (userAccountControl = 512).	Habilitar la cuenta (userAccountControl = 512).
+Enabled	Habilitado
+Enabled computers whose operating system contains one of the texts of the settings.	Equipos habilitados cuyo sistema operativo contiene alguno de los textos de los ajustes.
+Enabled computers without logon for the inactive days of the settings. An old machine password usually means the computer is gone.	Equipos habilitados sin inicio de sesion en los dias de inactividad de los ajustes. Una contrasena de equipo vieja suele indicar que el equipo ya no existe.
+Enabled users whose password expires within the warning days of the settings.	Usuarios habilitados cuya contrasena caduca dentro de los dias de aviso de los ajustes.
+Enabled users whose password never expires or is not required. Service accounts usually appear here: check that each one is intended.	Usuarios habilitados cuya contrasena nunca caduca o no es obligatoria. Aqui suelen aparecer cuentas de servicio: revisa que cada una sea intencional.
+Enabled users without logon for the inactive days of the settings, or that never logged on and were created before that. lastLogonTimestamp can be up to 14 days late.	Usuarios habilitados sin inicio de sesion en los dias de inactividad de los ajustes, o que nunca iniciaron sesion y se crearon antes. lastLogonTimestamp puede ir hasta 14 dias atrasado.
 ERROR	ERROR
+Excluded OUs	OUs excluidas
+Expired on	Caduco el
+Expired or expiring accounts	Cuentas caducadas o por caducar
+Expires on	Caduca el
+Expiry from msDS-UserPasswordExpiryTimeComputed (it honors fine-grained password policies). Includes disabled users.	Caducidad segun msDS-UserPasswordExpiryTimeComputed (respeta las directivas de contrasena especificas). Incluye usuarios deshabilitados.
+Generated	Generado
 Given name and first surname are required.	El nombre y el primer apellido son obligatorios.
 Group not found: {0}	No se encontro el grupo: {0}
+Groups	Grupos
 Groups before	Grupos que tenia
 Groups kept	Grupos que se conservan
 Groups to add	Grupos a agregar
 Groups to remove	Grupos a quitar
 Health report	Reporte de salud
+Inactive computers	Equipos inactivos
+Inactive users	Usuarios inactivos
 Invalid account name: {0}	Nombre de cuenta invalido: {0}
 Invalid computer name (up to 15 letters, digits or '-'): {0}	Nombre de equipo invalido (hasta 15 letras, digitos o '-'): {0}
 Invalid group DN: {0}	DN de grupo invalido: {0}
+Last bad password	Ultima contrasena erronea
 last logon	ultimo inicio de sesion
+Last logon	Ultimo inicio de sesion
+Location	Ubicacion
+Locked out	Bloqueado
+Locked out or with bad passwords	Bloqueados o con contrasenas erroneas
+Locked since	Bloqueado desde
+Machine password age (days)	Edad de la contrasena del equipo (dias)
 Move to	Mover a
+Name	Nombre
+Never expires	Nunca caduca
+Never logged on	Nunca inicio sesion
+No	No
 No e-mail address could be built: {0}	No se pudo armar un correo: {0}
+Not required	No obligatoria
 NOTE	NOTA
 Objects	Objetos
+Objects in excluded OUs	Objetos en OUs excluidas
+Operating system	Sistema operativo
+Operator	Operador
 Other groups (not managed, untouched)	Otros grupos (no administrados, no se tocan)
 password age	edad de la contrasena
+Password age (days)	Edad de la contrasena (dias)
+Password last set	Ultimo cambio de contrasena
+Password policy exceptions	Excepciones a la politica de contrasenas
+Passwords about to expire	Contrasenas por caducar
 Profile not found: {0}	No se encontro el perfil: {0}
 Profiles	Perfiles
 Protected account (adminCount or built-in), Deckside never changes it: {0}	Cuenta protegida (adminCount o integrada), Deckside nunca la modifica: {0}
 Protected group, Deckside never changes its members: {0}	Grupo protegido, Deckside nunca cambia sus miembros: {0}
 Protected group, it is not removed: {0}	Grupo protegido, no se quita: {0}
+Reading computers of {0}...	Leyendo equipos de {0}...
+Reading the disable date of {0} of {1} disabled objects...	Leyendo la fecha de deshabilitado de {0} de {1} objetos deshabilitados...
+Reading users of {0}...	Leyendo usuarios de {0}...
+Rows	Filas
+Server	Servidor
 Set the initial password (encrypted connection; it is never logged).	Poner la contrasena inicial (conexion cifrada; nunca se registra).
 Steps	Pasos
+Summary	Resumen
+Table	Tabla
 Target OU	OU destino
 The account is already in the disabled OU.	La cuenta ya esta en la OU de deshabilitados.
 The account is outside the users OU, it can be read but not changed: {0}	La cuenta esta fuera de la OU de usuarios: se puede leer, pero no modificar: {0}
@@ -61,10 +120,18 @@ The ticket is required.	El ticket es obligatorio.
 The UPN is already used: {0}	El UPN ya esta en uso: {0}
 The users OU is not configured (or it is outside the master OU).	La OU de usuarios no esta configurada (o esta fuera de la OU maestra).
 There are no more numbers in the pattern {0}.	Ya no quedan numeros en el patron {0}.
+Type	Tipo
+Unsupported operating systems	Sistemas operativos sin soporte
+User	Usuario
 User must change the password at next logon (pwdLastSet = 0).	El usuario debe cambiar la contrasena al iniciar sesion (pwdLastSet = 0).
 Users	Usuarios
+Users read	Usuarios leidos
+Users whose account end date (accountExpires) has passed or falls within the warning days.	Usuarios cuya fecha de fin de cuenta (accountExpires) ya paso o cae dentro de los dias de aviso.
+Users with expired password	Usuarios con contrasena caducada
+Version	Version
 WARNING	AVISO
 With problems	Con problemas
+Yes	Si
 {0} is longer than {1} characters.	{0} tiene mas de {1} caracteres.
 {0} is not a user account.	{0} no es una cuenta de usuario.
 {0} numbers were already taken and were skipped.	{0} numeros ya estaban ocupados y se saltaron.

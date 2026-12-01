@@ -51,7 +51,32 @@ organizational units (OUs). Every write is previewed, confirmed, logged and reco
   in the record so it can be reverted. Never deletes.
 - Batch: several accounts at once, one confirmation with the list.
 
-## 4. Health report (users OU and computers OU, separately)
+## 4. Reports (domain hygiene) — implemented
+
+Section **Reports** (read only). Reads users and computers under the report **base OU** (`Report.BaseOU`, empty =
+the master OU; it may be any OU because it only reads) and leaves out every object inside an **excluded OU**
+(`Report.ExcludedOUs`, chosen in Settings from a tree of the OUs or typed as DN; the equivalent of the original
+PowerShell `-notlike` path). Tables (screen tabs, one Excel sheet each, one CSV each):
+
+| Table | Rows | Columns |
+|---|---|---|
+| Disabled users and computers | `userAccountControl` disabled | Type, Name, sAMAccountName, OU (closest), Disabled since, Days disabled, whenChanged, Last logon, Groups, Description, Location |
+| Users with expired password | `msDS-UserPasswordExpiryTimeComputed` in the past (disabled included) | Name, sAMAccountName, OU, Expired on, Days expired, Password last set, Last logon, Enabled, Location |
+| Passwords about to expire | enabled, expires within the warning days | ... Expires on, Days left, Department |
+| Inactive users / Inactive computers | enabled, no logon for `InactiveDays` (or never, created before that) | ... Last logon, Days inactive, Never logged on, Created, machine password age |
+| Locked out or with bad passwords | locked (constructed flag) or `badPwdCount` over the threshold | ... Locked since, Bad attempts, Last bad password |
+| Password policy exceptions | enabled, password never expires or not required | ... Password last set, Password age, Description |
+| Expired or expiring accounts | `accountExpires` passed or within the warning days | ... Account expires, Days left, Enabled |
+| Unsupported operating systems | enabled computers whose OS contains a text of `Report.UnsupportedOs` | Name, OU, OS, Version, Last logon |
+
+- "Disabled since": AD keeps no disable date. With `Report.PreciseDisableDate` (default) it is the last
+  originating change of `userAccountControl` from `msDS-ReplAttributeMetaData` (one extra read per disabled
+  object); otherwise, or if it cannot be read, `whenChanged` (as the original script).
+- Summary with a tile per table, base OU, excluded OUs, server, operator and counts.
+- Export: `Reports/Deckside-Report_<yyyyMMdd-HHmm>.xlsx` (summary + one sheet per table, filters, frozen header,
+  real dates) and `..._csv/` (UTF-8 with BOM). Values that look like formulas are never written as formulas.
+
+## 4b. Health checks (rules used by the reports)
 
 For each object in the configured OUs:
 

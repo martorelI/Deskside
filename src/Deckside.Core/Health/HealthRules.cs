@@ -72,6 +72,27 @@ public sealed record HealthRow
 
     public string OperatingSystemVersion { get; init; } = "";
 
+    /// <summary>Name of the closest OU (or container) that holds the object, as in "OU=Sales,..." → "Sales".</summary>
+    public string Ou { get; init; } = "";
+
+    /// <summary>DN of the container that holds the object.</summary>
+    public string Location { get; init; } = "";
+
+    public string Description { get; init; } = "";
+
+    public string Department { get; init; } = "";
+
+    public string Title { get; init; } = "";
+
+    /// <summary>Groups in <c>memberOf</c> (the primary group is not counted, AD does not list it there).</summary>
+    public int GroupCount { get; init; }
+
+    public DateTimeOffset? LockoutTime { get; init; }
+
+    public bool PasswordNeverExpires { get; init; }
+
+    public bool PasswordNotRequired { get; init; }
+
     public int? PasswordAgeDays { get; init; }
 
     public int? DaysSinceLogon { get; init; }
@@ -93,7 +114,7 @@ public static class HealthRules
         "objectClass", "sAMAccountName", "displayName", "cn", "userAccountControl", "msDS-User-Account-Control-Computed",
         "accountExpires", "pwdLastSet", "msDS-UserPasswordExpiryTimeComputed", "lastLogonTimestamp", "lastLogon",
         "lockoutTime", "badPwdCount", "badPasswordTime", "whenCreated", "whenChanged", "operatingSystem",
-        "operatingSystemVersion", "adminCount",
+        "operatingSystemVersion", "adminCount", "description", "department", "title", "memberOf",
     ];
 
     public static HealthRow Evaluate(DirectoryObject obj, ReportSettings rules, IClock clock)
@@ -213,10 +234,36 @@ public static class HealthRules
             WhenChanged = AdTime.FromGeneralizedTime(obj.Get("whenChanged")),
             OperatingSystem = obj.Get("operatingSystem") ?? "",
             OperatingSystemVersion = obj.Get("operatingSystemVersion") ?? "",
+            Ou = ImmediateContainer(obj.Dn),
+            Location = DistinguishedName.Parent(obj.Dn),
+            Description = obj.Get("description") ?? "",
+            Department = obj.Get("department") ?? "",
+            Title = obj.Get("title") ?? "",
+            GroupCount = obj.GetAll("memberOf").Count,
+            LockoutTime = kind == HealthObjectKind.User ? AdTime.FromFileTime(obj.Get("lockoutTime")) : null,
+            PasswordNeverExpires = uac.HasFlag(UserAccountControl.DontExpirePassword),
+            PasswordNotRequired = uac.HasFlag(UserAccountControl.PasswordNotRequired),
             PasswordAgeDays = passwordAge,
             DaysSinceLogon = sinceLogon,
             Findings = [.. order.Where(findings.Contains)],
         };
+    }
+
+    /// <summary>
+    /// The closest OU of the object (like the original PowerShell report); if the object is directly in a
+    /// container such as <c>CN=Computers</c>, that container's name.
+    /// </summary>
+    public static string ImmediateContainer(string dn)
+    {
+        var parents = DistinguishedName.Parse(dn).Skip(1).ToList();
+        var ou = parents.FirstOrDefault(r => string.Equals(r.Type, "OU", StringComparison.OrdinalIgnoreCase));
+        if (ou.Type is not null)
+        {
+            return ou.Value;
+        }
+
+        var first = parents.FirstOrDefault();
+        return first.Type is not null && !string.Equals(first.Type, "DC", StringComparison.OrdinalIgnoreCase) ? first.Value : "";
     }
 
     private static int Days(TimeSpan span) => (int)Math.Floor(span.TotalDays);

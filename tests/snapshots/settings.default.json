@@ -38,6 +38,18 @@
     "DescriptionPattern": "Disabled {date} | {ticket} | {reason} | {operator}"
   },
   "Report": {
+    "BaseOU": "",
+    "ExcludedOUs": [],
+    "PreciseDisableDate": true,
+    "UnsupportedOs": [
+      "Windows XP",
+      "Windows Vista",
+      "Windows 7",
+      "Windows 8",
+      "Server 2003",
+      "Server 2008",
+      "Server 2012"
+    ],
     "InactiveDays": 90,
     "ExpiryWarningDays": 14,
     "BadPasswordThreshold": 3,

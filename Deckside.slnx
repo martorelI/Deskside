@@ -2,6 +2,8 @@
   <Folder Name="/src/">
     <Project Path="src/Deckside.Core/Deckside.Core.csproj" />
     <Project Path="src/Deckside.Directory/Deckside.Directory.csproj" />
+    <Project Path="src/Deckside.Operations/Deckside.Operations.csproj" />
+    <Project Path="src/Deckside.Reports/Deckside.Reports.csproj" />
     <Project Path="src/Deckside.App/Deckside.App.csproj" />
   </Folder>
   <Folder Name="/tests/">

@@ -16,6 +16,9 @@ internal static class Text
 
     public static CultureInfo Culture => Core.Culture;
 
+    /// <summary>The Core translator under a name that does not clash with the <c>Deckside.Core</c> namespace in pages.</summary>
+    public static Translator Tr => Core;
+
     public static void Initialize(string language)
     {
         Core = new Translator(language);

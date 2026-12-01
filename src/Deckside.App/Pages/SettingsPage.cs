@@ -25,6 +25,15 @@ internal sealed class SettingsPage : Page
     private readonly TextBox disabledOu = Make.Input(width: 560);
     private readonly CheckBox subOus = Make.Check(S("Include sub-OUs of the users and computers OUs"));
     private readonly CheckBox ticket = Make.Check(S("A ticket is required for every change"));
+    private readonly TextBox reportBase = Make.Input(width: 560);
+    private readonly ListBox excluded = new() { Width = 560, Height = 110, Font = Theme.Body, BorderStyle = BorderStyle.FixedSingle, IntegralHeight = false, HorizontalScrollbar = true, Margin = new Padding(0, 2, 0, 6) };
+    private readonly TextBox excludedDn = Make.Input(width: 420);
+    private readonly NumericUpDown inactiveDays = Make.Number(90, 1, 3650);
+    private readonly NumericUpDown warningDays = Make.Number(14, 0, 365);
+    private readonly NumericUpDown badPasswords = Make.Number(3, 1, 1000);
+    private readonly NumericUpDown machineDays = Make.Number(60, 1, 3650);
+    private readonly CheckBox preciseDate = Make.Check(S("Precise \"disabled since\" date (replication metadata; one extra read per disabled object)"));
+    private readonly TextBox unsupportedOs = Make.Input(width: 560);
     private readonly Banner banner = new();
     private readonly Label warnings = Make.Note("", Theme.WarningColor);
     private readonly Card warningsCard = new(S("Warnings"));
@@ -47,6 +56,26 @@ internal sealed class SettingsPage : Page
         scopeFields.Add("", ticket);
         scope.Add(scopeFields);
         masterOu.PlaceholderText = "OU=Managed,DC=example,DC=local";
+
+        var reports = list.Add(new Card(S("Reports"), S("Reports only read, so the base OU may be any OU (empty = the master OU). Objects inside an excluded OU are left out, with everything below it.")));
+        var reportFields = new Fields();
+        reportBase.PlaceholderText = S("Empty = master OU");
+        reportFields.Add(S("Base OU"), reportBase);
+        reportFields.Add(S("Excluded OUs"), excluded);
+        excludedDn.PlaceholderText = "OU=Archive,OU=Staff,DC=example,DC=local";
+        var choose = Make.Secondary(S("Choose OUs..."), (_, _) => ChooseOus());
+        var add = Make.Secondary(S("Add"), (_, _) => AddExcluded());
+        var remove = Make.Secondary(S("Remove"), (_, _) => RemoveExcluded());
+        reportFields.Add("", Make.Row(choose, remove));
+        reportFields.Add(S("Add by DN"), Make.Row(excludedDn, add));
+        reportFields.Add(S("Inactive after (days)"), inactiveDays);
+        reportFields.Add(S("Warn before expiry (days)"), warningDays);
+        reportFields.Add(S("Bad password attempts"), badPasswords);
+        reportFields.Add(S("Old machine password (days)"), machineDays);
+        reportFields.Add("", preciseDate);
+        reportFields.Add(S("Unsupported OS"), unsupportedOs);
+        reportFields.Full(Make.Note(S("Unsupported OS: texts separated by ';' that are looked for in the operating system name, e.g. Windows 7; Server 2012.")));
+        reports.Add(reportFields);
 
         var connection = list.Add(new Card(S("Connection"), S("Used at the next start: the login window proposes it.")));
         var connectionFields = new Fields();
@@ -91,6 +120,62 @@ internal sealed class SettingsPage : Page
         disabledOu.Text = s.DisabledOU;
         subOus.Checked = s.IncludeSubOUs;
         ticket.Checked = s.RequireTicket;
+        reportBase.Text = s.Report.BaseOU;
+        excluded.Items.Clear();
+        excluded.Items.AddRange([.. s.Report.ExcludedOUs]);
+        inactiveDays.Value = Math.Clamp(s.Report.InactiveDays, 1, 3650);
+        warningDays.Value = Math.Clamp(s.Report.ExpiryWarningDays, 0, 365);
+        badPasswords.Value = Math.Clamp(s.Report.BadPasswordThreshold, 1, 1000);
+        machineDays.Value = Math.Clamp(s.Report.MachinePasswordMaxDays, 1, 3650);
+        preciseDate.Checked = s.Report.PreciseDisableDate;
+        unsupportedOs.Text = string.Join("; ", s.Report.UnsupportedOs);
+    }
+
+    private void ChooseOus()
+    {
+        var baseOu = reportBase.Text.Trim().Length > 0 ? reportBase.Text.Trim() : masterOu.Text.Trim();
+        if (!DistinguishedName.IsValid(baseOu))
+        {
+            banner.Show("⚠  " + S("Set the master OU or the report base OU first."), Theme.WarningColor, Theme.WarningSoft);
+            return;
+        }
+
+        var chosen = OuPickerDialog.Choose(FindForm()!, App.Directory, baseOu, [.. excluded.Items.Cast<string>()]);
+        if (chosen is null)
+        {
+            return;
+        }
+
+        // Exclusions outside this base OU (chosen with another base) are kept.
+        var outside = excluded.Items.Cast<string>().Where(d => !DistinguishedName.IsDescendantOf(d, baseOu)).ToList();
+        excluded.Items.Clear();
+        excluded.Items.AddRange([.. outside.Concat(chosen)]);
+        banner.Show("⚠  " + S("Remember to save."), Theme.WarningColor, Theme.WarningSoft);
+    }
+
+    private void AddExcluded()
+    {
+        var dn = excludedDn.Text.Trim();
+        if (!DistinguishedName.IsValid(dn))
+        {
+            banner.Show("⚠  " + S("That is not a valid DN."), Theme.Danger, Theme.DangerSoft);
+            return;
+        }
+
+        if (!excluded.Items.Cast<string>().Any(d => DistinguishedName.AreEqual(d, dn)))
+        {
+            excluded.Items.Add(dn);
+        }
+
+        excludedDn.Clear();
+    }
+
+    private void RemoveExcluded()
+    {
+        if (excluded.SelectedIndex >= 0)
+        {
+            excluded.Items.RemoveAt(excluded.SelectedIndex);
+        }
     }
 
     private void Save()
@@ -108,6 +193,17 @@ internal sealed class SettingsPage : Page
             DisabledOU = disabledOu.Text.Trim(),
             IncludeSubOUs = subOus.Checked,
             RequireTicket = ticket.Checked,
+            Report = App.Settings.Report with
+            {
+                BaseOU = reportBase.Text.Trim(),
+                ExcludedOUs = [.. excluded.Items.Cast<string>()],
+                InactiveDays = (int)inactiveDays.Value,
+                ExpiryWarningDays = (int)warningDays.Value,
+                BadPasswordThreshold = (int)badPasswords.Value,
+                MachinePasswordMaxDays = (int)machineDays.Value,
+                PreciseDisableDate = preciseDate.Checked,
+                UnsupportedOs = [.. unsupportedOs.Text.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)],
+            },
         };
         try
         {

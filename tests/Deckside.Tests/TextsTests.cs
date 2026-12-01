@@ -14,8 +14,10 @@ public partial class CoreTextsTests
     [GeneratedRegex("""\bT\(\$""")]
     private static partial Regex InterpolatedTCall();
 
+    /// <summary>Every project that uses the Core translator (all but the window, which has ui.es.tsv).</summary>
     private static IEnumerable<string> CoreSources() =>
-        System.IO.Directory.EnumerateFiles(Repo.PathOf("src", "Deckside.Core"), "*.cs", SearchOption.AllDirectories)
+        new[] { "Deckside.Core", "Deckside.Directory", "Deckside.Operations", "Deckside.Reports" }
+            .SelectMany(p => System.IO.Directory.EnumerateFiles(Repo.PathOf("src", p), "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal));
 
     private static HashSet<string> UsedTexts() =>

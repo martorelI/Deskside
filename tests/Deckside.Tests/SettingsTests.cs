@@ -75,7 +75,9 @@ public class SettingsTests
         var json = SettingsWriter.ToJson(TestDomain.Settings);
         var r = SettingsLoader.Parse(json);
         Assert.Empty(r.Warnings);
-        Assert.Equal(TestDomain.Settings with { Naming = r.Settings.Naming, DefaultComputerGroups = r.Settings.DefaultComputerGroups, ExtraProtectedGroups = r.Settings.ExtraProtectedGroups }, r.Settings);
+        Assert.Equal(TestDomain.Settings with { Naming = r.Settings.Naming, Report = r.Settings.Report, DefaultComputerGroups = r.Settings.DefaultComputerGroups, ExtraProtectedGroups = r.Settings.ExtraProtectedGroups }, r.Settings);
+        Assert.Equal(TestDomain.Settings.Report.UnsupportedOs, r.Settings.Report.UnsupportedOs);
+        Assert.Equal(TestDomain.Settings.Report with { ExcludedOUs = [], UnsupportedOs = [] }, r.Settings.Report with { ExcludedOUs = [], UnsupportedOs = [] });
         Assert.Equal(TestDomain.Settings.Naming.MailFallbacks, r.Settings.Naming.MailFallbacks);
         foreach (var word in new[] { "credential", "secret", "username", "\"value\"" })
         {

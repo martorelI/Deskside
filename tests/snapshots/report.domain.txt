@@ -1,0 +1,40 @@
+Base: OU=Deckside Test,DC=example,DC=local
+Excluded: OU=Archive,OU=Staff,OU=Deckside Test,DC=example,DC=local
+
+## DISABLED (2) Disabled users and computers
+Type | Name | sAMAccountName | OU | Disabled since | Days disabled | whenChanged | Last logon | Groups | Description | Location
+User | Beto Gone | U00002 | Sales | 2026-11-21 | 3 | 2026-11-21 | 2026-10-15 | 2 | Left 2026-10-22 | INC-9 | OU=Sales,OU=Staff,OU=Deckside Test,DC=example,DC=local
+Computer | PC00004 | PC00004$ | Workstations | 2026-11-12 | 12 | 2026-11-12 |  | 0 |  | OU=Workstations,OU=Deckside Test,DC=example,DC=local
+
+## PASSWORD_EXPIRED (1) Users with expired password
+Name | sAMAccountName | OU | Expired on | Days expired | Password last set | Last logon | Enabled | Location
+Ceci Expired | U00003 | Staff | 2026-11-14 | 10 | 2026-08-16 | 2026-11-23 | Yes | OU=Staff,OU=Deckside Test,DC=example,DC=local
+
+## PASSWORD_EXPIRING (1) Passwords about to expire
+Name | sAMAccountName | OU | Expires on | Days left | Last logon | Department | Location
+Dani Soon | U00004 | Staff | 2026-11-29 | 5 | 2026-11-23 | Finance | OU=Staff,OU=Deckside Test,DC=example,DC=local
+
+## INACTIVE_USERS (2) Inactive users
+Name | sAMAccountName | OU | Last logon | Days inactive | Never logged on | Created | Password last set | Department | Location
+Eli Idle | U00005 | Staff | 2026-05-08 | 200 | No | 2025-10-20 | 2026-05-08 |  | OU=Staff,OU=Deckside Test,DC=example,DC=local
+Fer Never | U00006 | Staff |  | 120 | Yes | 2026-07-27 |  |  | OU=Staff,OU=Deckside Test,DC=example,DC=local
+
+## INACTIVE_COMPUTERS (1) Inactive computers
+Name | OU | Operating system | Last logon | Days inactive | Machine password age (days) | Created | Location
+PC00002 | Workstations | Windows 10 Pro | 2026-06-27 | 150 | 150 | 2024-06-07 | OU=Workstations,OU=Deckside Test,DC=example,DC=local
+
+## LOCKED_OUT (1) Locked out or with bad passwords
+Name | sAMAccountName | OU | Locked out | Locked since | Bad attempts | Last bad password | Location
+Gil Locked | U00007 | Staff | Yes | 2026-11-24 | 6 |  | OU=Staff,OU=Deckside Test,DC=example,DC=local
+
+## PASSWORD_EXCEPTIONS (1) Password policy exceptions
+Name | sAMAccountName | OU | Never expires | Not required | Password last set | Password age (days) | Last logon | Description | Location
+Backup Service | svc-backup | Staff | Yes | No | 2024-12-24 | 700 | 2026-11-23 | =cmd|' /C calc'!A0 | OU=Staff,OU=Deckside Test,DC=example,DC=local
+
+## ACCOUNT_EXPIRY (1) Expired or expiring accounts
+Name | sAMAccountName | OU | Account expires | Days left | Enabled | Last logon | Location
+Hugo Contract | U00009 | Staff | 2026-11-27 | 3 | Yes | 2026-11-23 | OU=Staff,OU=Deckside Test,DC=example,DC=local
+
+## UNSUPPORTED_OS (1) Unsupported operating systems
+Name | OU | Operating system | Version | Last logon | Location
+PC00003 | Workstations | Windows 7 Professional | 6.1 (7601) | 2026-11-19 | OU=Workstations,OU=Deckside Test,DC=example,DC=local

@@ -157,6 +157,10 @@ public static class SettingsLoader
 
         var result = new ReportSettings
         {
+            BaseOU = r.String("BaseOU", d.BaseOU, IsEmptyOrDn),
+            ExcludedOUs = r.StringList("ExcludedOUs", DistinguishedName.IsValid),
+            PreciseDisableDate = r.Bool("PreciseDisableDate", d.PreciseDisableDate),
+            UnsupportedOs = r.StringList("UnsupportedOs", v => v.Length > 0, d.UnsupportedOs),
             InactiveDays = (int)r.Int64("InactiveDays", d.InactiveDays, 1, 3650),
             ExpiryWarningDays = (int)r.Int64("ExpiryWarningDays", d.ExpiryWarningDays, 0, 365),
             BadPasswordThreshold = (int)r.Int64("BadPasswordThreshold", d.BadPasswordThreshold, 1, 1000),
@@ -429,6 +433,10 @@ public static class SettingsWriter
             w.WriteEndObject();
 
             w.WriteStartObject("Report");
+            w.WriteString("BaseOU", s.Report.BaseOU);
+            WriteList(w, "ExcludedOUs", s.Report.ExcludedOUs);
+            w.WriteBoolean("PreciseDisableDate", s.Report.PreciseDisableDate);
+            WriteList(w, "UnsupportedOs", s.Report.UnsupportedOs);
             w.WriteNumber("InactiveDays", s.Report.InactiveDays);
             w.WriteNumber("ExpiryWarningDays", s.Report.ExpiryWarningDays);
             w.WriteNumber("BadPasswordThreshold", s.Report.BadPasswordThreshold);

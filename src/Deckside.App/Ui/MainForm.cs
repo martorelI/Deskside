@@ -72,7 +72,7 @@ internal sealed class MainForm : Form
         AddPage("▣", S("Computers"), new ObjectListPage(this, ObjectListPage.Kind.Computers));
         AddPage("⚿", "LAPS", new LapsPage(this));
         AddPage("⇥", S("Offboarding"), new PlannedPage(this, S("Offboarding"), S("Find an employee, check whether the account is still active, then disable it and move it to the disabled OU.")));
-        AddPage("✚", S("Health report"), new PlannedPage(this, S("Health report"), S("Expired, inactive, locked-out objects and password problems of the users and computers OUs, with Excel export.")));
+        AddPage("✚", S("Reports"), new ReportsPage(this));
         AddPage("☷", S("Profiles"), new PlannedPage(this, S("Profiles"), S("Group templates to assign or change on users and computers, only with groups inside the master OU.")));
         AddPage("⚙", S("Settings"), new SettingsPage(this));
         AddPage("ⓘ", S("About"), new AboutPage(this));

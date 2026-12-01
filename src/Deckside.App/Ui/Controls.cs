@@ -289,3 +289,78 @@ internal sealed class Banner : Label
         Visible = !string.IsNullOrEmpty(text);
     }
 }
+
+/// <summary>Segmented tabs: a row of flat buttons that switch the visible panel (a lighter look than TabControl).</summary>
+internal sealed class Tabs : Panel
+{
+    private readonly FlowLayoutPanel strip = new() { Dock = DockStyle.Top, Height = 44, Padding = new Padding(24, 8, 24, 0), BackColor = Theme.Background, WrapContents = false, AutoScroll = true };
+    private readonly Panel host = new() { Dock = DockStyle.Fill, BackColor = Theme.Background };
+    private readonly List<(Button Button, Control Page)> pages = [];
+
+    public Tabs()
+    {
+        Dock = DockStyle.Fill;
+        Controls.Add(host);
+        Controls.Add(strip);
+    }
+
+    [Browsable(false)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public int Selected { get; private set; } = -1;
+
+    public T Add<T>(string title, T page) where T : Control
+    {
+        var index = pages.Count;
+        var b = new Button
+        {
+            Text = title,
+            AutoSize = true,
+            FlatStyle = FlatStyle.Flat,
+            Font = Theme.Body,
+            Padding = new Padding(10, 3, 10, 3),
+            Margin = new Padding(0, 0, 4, 0),
+            Cursor = Cursors.Hand,
+            UseVisualStyleBackColor = false,
+        };
+        b.FlatAppearance.BorderSize = 0;
+        b.Click += (_, _) => Select(index);
+        page.Dock = DockStyle.Fill;
+        page.Visible = false;
+        host.Controls.Add(page);
+        strip.Controls.Add(b);
+        pages.Add((b, page));
+        if (Selected < 0)
+        {
+            Select(0);
+        }
+
+        return page;
+    }
+
+    public void SetTitle(int index, string title) => pages[index].Button.Text = title;
+
+    public void Select(int index)
+    {
+        Selected = index;
+        for (var i = 0; i < pages.Count; i++)
+        {
+            var on = i == index;
+            pages[i].Page.Visible = on;
+            pages[i].Button.BackColor = on ? Theme.Surface : Theme.Background;
+            pages[i].Button.ForeColor = on ? Theme.Accent : Theme.Muted;
+            pages[i].Button.Font = on ? Theme.BodyBold : Theme.Body;
+        }
+    }
+
+    public void Clear()
+    {
+        foreach (var (b, p) in pages)
+        {
+            b.Dispose();
+            p.Dispose();
+        }
+
+        pages.Clear();
+        Selected = -1;
+    }
+}
