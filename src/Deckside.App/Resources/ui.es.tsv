@@ -136,6 +136,7 @@ Precise "disabled since" date (replication metadata; one extra read per disabled
 Preparing the preview...	Preparando la vista previa...
 Press "Run report". Base OU, excluded OUs and thresholds are set in Settings.	Presiona "Generar reporte". La OU base, las OUs excluidas y los umbrales se configuran en Ajustes.
 Preview	Vista previa
+Preview ready.	Vista previa lista.
 Procedures	Procedimientos
 Profiles	Perfiles
 protected from accidental deletion	protegida contra eliminación accidental
@@ -200,6 +201,7 @@ The OU is not configured (or it is outside the master OU).	La OU no está config
 The password does not meet the rules: {0}	La contraseña no cumple las reglas: {0}
 The password is encrypted and your Windows session cannot decrypt it (it is not an authorized decryptor).	La contraseña está cifrada y tu sesión de Windows no puede descifrarla (no es un descifrador autorizado).
 The passwords do not match.	Las contraseñas no coinciden.
+The preview has errors.	La vista previa tiene errores.
 Those account flags are not allowed.	Esas opciones de cuenta no están permitidas.
 Ticket	Ticket
 Title	Puesto

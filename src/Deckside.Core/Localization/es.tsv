@@ -127,12 +127,13 @@ The account was already disabled; it is only moved.	La cuenta ya estaba deshabil
 The account {0} already exists in the domain.	La cuenta {0} ya existe en el dominio.
 The computer name is already used in the domain: {0}	El nombre de equipo ya existe en el dominio: {0}
 The computers OU is not configured (or it is outside the master OU).	La OU de equipos no esta configurada (o esta fuera de la OU maestra).
+The disabled OU is not inside the master OU ({0}): {1}	La OU de deshabilitados no esta dentro de la OU maestra ({0}): {1}
 The domain (or the e-mail domain / UPN suffix) is not configured.	El dominio (o el dominio de correo / sufijo UPN) no esta configurado.
 The group could not be read, it is not removed: {0}	No se pudo leer el grupo, no se quita: {0}
 The group is outside the master OU, Deckside does not change it: {0}	El grupo esta fuera de la OU maestra, Deckside no lo modifica: {0}
 The last number was {0} ({1}).	El ultimo numero era {0} ({1}).
 The manager must be the DN of a user: {0}	El jefe debe ser el DN de un usuario: {0}
-The master OU, the users OU and the disabled OU must be configured.	Hay que configurar la OU maestra, la de usuarios y la de deshabilitados.
+The master OU is not configured.	La OU maestra no esta configurada.
 The name (CN) of the new account is empty.	El nombre (CN) de la cuenta nueva esta vacio.
 The name has characters that are not letters: {0}	El nombre tiene caracteres que no son letras: {0}
 The name {0} already exists in the domain; using {1}.	El nombre {0} ya existe en el dominio; se usa {1}.
@@ -143,14 +144,17 @@ The offboarding procedure of the settings has a problem: {0}	El procedimiento de
 The profile {0} is not for this kind of object.	El perfil {0} no es para este tipo de objeto.
 The protection could not be restored, check it by hand: {0}	No se pudo restaurar la proteccion, revisala a mano: {0}
 The reason is required.	El motivo es obligatorio.
+The search base of the offboarding procedure is not inside the master OU ({0}): {1}	La base de busqueda del procedimiento de bajas no esta dentro de la OU maestra ({0}): {1}
 The target OU is outside the computers OU: {0}	La OU destino esta fuera de la OU de equipos: {0}
 The target OU is outside the users OU: {0}	La OU destino esta fuera de la OU de usuarios: {0}
+The target OU of the offboarding procedure is not inside the master OU ({0}): {1}	La OU destino del procedimiento de bajas no esta dentro de la OU maestra ({0}): {1}
 The ticket is required.	El ticket es obligatorio.
 The UPN is already used: {0}	El UPN ya esta en uso: {0}
 The user must change the password at next logon.	El usuario debe cambiar la contrasena al iniciar sesion.
 The users OU is not configured (or it is outside the master OU).	La OU de usuarios no esta configurada (o esta fuera de la OU maestra).
 the value does not have the expected format.	el valor no tiene el formato esperado.
 There are no more numbers in the pattern {0}.	Ya no quedan numeros en el patron {0}.
+There is no destination for offboarded accounts: set "Disabled OU" in Settings or "TargetOU" in the offboarding procedure.	No hay destino para las cuentas dadas de baja: configura "OU de deshabilitados" en Ajustes o "TargetOU" en el procedimiento de bajas.
 Type	Tipo
 Unsupported operating systems	Sistemas operativos sin soporte
 User	Usuario

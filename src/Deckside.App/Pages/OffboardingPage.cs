@@ -106,6 +106,12 @@ internal sealed class OffboardingPage : Page
         groupsNone.Checked = mode == GroupRemoval.None;
         groupsManaged.Checked = mode == GroupRemoval.Managed;
         groupsAll.Checked = mode == GroupRemoval.All;
+        var problems = OffboardingPlanner.ScopeProblems(App.Settings, Tr);
+        if (problems.Count > 0)
+        {
+            banner.Show("⚠  " + string.Join("   ", problems), Theme.Danger, Theme.DangerSoft);
+        }
+
         account.Focus();
         UpdateButtons();
     }
@@ -200,6 +206,7 @@ internal sealed class OffboardingPage : Page
         }
 
         plan = result;
+        Shell.SetStatus(result.CanExecute ? S("Preview ready.") : S("The preview has errors."));
         preview.Text = PlanText.Render(result, Tr).Replace("\n", Environment.NewLine, StringComparison.Ordinal);
         banner.Show(result.CanExecute ? "✓  " + S("Check the preview and press \"Disable and move\".")
                 : "⚠  " + string.Join("   ", result.Issues.Where(i => i.Severity == IssueSeverity.Error).Select(i => i.Message).Take(3)),

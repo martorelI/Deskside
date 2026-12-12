@@ -144,6 +144,53 @@ public static class OffboardingPlanner
         return problems;
     }
 
+    /// <summary>
+    /// What is missing for an offboarding to be possible, each problem with the OU it is about: the master OU,
+    /// where accounts are looked for (search base or users OU) and where they go (target OU or disabled OU).
+    /// Empty when everything is in place. Shown when the page opens and as plan errors.
+    /// </summary>
+    public static IReadOnlyList<string> ScopeProblems(AppSettings s, Localization.Translator t)
+    {
+        var scope = new Scope(s);
+        var o = s.Offboarding;
+        var problems = new List<string>();
+        if (!scope.IsMasterConfigured)
+        {
+            problems.Add(t.T("The master OU is not configured."));
+            return problems;
+        }
+
+        bool InsideOrMaster(string dn) => DistinguishedName.IsValid(dn) && (DistinguishedName.AreEqual(dn, s.MasterOU) || scope.IsInsideMaster(dn));
+
+        if (o.SearchBase.Length > 0)
+        {
+            if (!InsideOrMaster(o.SearchBase))
+            {
+                problems.Add(t.T("The search base of the offboarding procedure is not inside the master OU ({0}): {1}", s.MasterOU, o.SearchBase));
+            }
+        }
+        else if (!scope.IsConfigured(ScopeArea.Users))
+        {
+            problems.Add(t.T("The users OU is not configured (or it is outside the master OU)."));
+        }
+
+        if (o.TargetOU.Length > 0)
+        {
+            if (!DistinguishedName.IsValid(o.TargetOU) || !scope.IsInsideMaster(o.TargetOU))
+            {
+                problems.Add(t.T("The target OU of the offboarding procedure is not inside the master OU ({0}): {1}", s.MasterOU, o.TargetOU));
+            }
+        }
+        else if (!scope.IsConfigured(ScopeArea.Disabled))
+        {
+            problems.Add(s.DisabledOU.Length == 0
+                ? t.T("There is no destination for offboarded accounts: set \"Disabled OU\" in Settings or \"TargetOU\" in the offboarding procedure.")
+                : t.T("The disabled OU is not inside the master OU ({0}): {1}", s.MasterOU, s.DisabledOU));
+        }
+
+        return problems;
+    }
+
     /// <param name="user">The account as read right now (with <see cref="AttributesToRead"/>).</param>
     /// <param name="groups">The groups in its <c>memberOf</c>, read from the directory (to know which are protected).</param>
     /// <param name="protectedFromDeletion">Whether the account is protected from accidental deletion now.</param>
@@ -173,15 +220,15 @@ public static class OffboardingPlanner
 
         var targetOu = o.TargetOU.Length > 0 ? o.TargetOU : s.DisabledOU;
         var searchBase = o.SearchBase.Length > 0 ? o.SearchBase : "";
-        var targetOk = o.TargetOU.Length > 0
-            ? DistinguishedName.IsValid(targetOu) && ctx.Scope.IsInsideMaster(targetOu)
-            : ctx.Scope.IsConfigured(ScopeArea.Disabled);
-        var sourceOk = searchBase.Length > 0
-            ? DistinguishedName.IsValid(searchBase) && (DistinguishedName.AreEqual(searchBase, s.MasterOU) || ctx.Scope.IsInsideMaster(searchBase))
-            : ctx.Scope.IsConfigured(ScopeArea.Users);
-        if (!targetOk || !sourceOk)
+        var scopeProblems = ScopeProblems(s, t);
+        foreach (var problem in scopeProblems)
         {
-            issues.Error("OU_NOT_CONFIGURED", t.T("The master OU, the users OU and the disabled OU must be configured."));
+            issues.Error("OU_NOT_CONFIGURED", problem);
+        }
+
+        if (scopeProblems.Count > 0)
+        {
+            // Already reported, one error per missing piece.
         }
         else if (DistinguishedName.IsChildOf(user.Dn, targetOu))
         {

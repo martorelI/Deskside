@@ -565,3 +565,32 @@ public class ProcedureSettingsTests
         Assert.Empty(r.Settings.Offboarding.Changes);                                   // unreadable: default
     }
 }
+
+public class OffboardingScopeProblemsTests
+{
+    private static IReadOnlyList<string> Problems(AppSettings s) => OffboardingPlanner.ScopeProblems(s, new Translator("en"));
+
+    [Fact]
+    public void Each_missing_piece_is_named_with_its_ou()
+    {
+        Assert.Empty(Problems(TestDomain.Settings));
+        Assert.Equal(["The master OU is not configured."], Problems(TestDomain.Settings with { MasterOU = "" }));
+
+        var noDestination = Problems(TestDomain.Settings with { DisabledOU = "" });
+        Assert.Contains("There is no destination", Assert.Single(noDestination), StringComparison.Ordinal);
+
+        // A disabled OU outside the master OU (e.g. built in code, not cleared by the loader).
+        var outside = Problems(TestDomain.Settings with { DisabledOU = "OU=Gone," + TestDomain.Base });
+        Assert.Contains("OU=Gone", Assert.Single(outside), StringComparison.Ordinal);
+
+        // TargetOU of the procedure replaces the disabled OU.
+        Assert.Empty(Problems(TestDomain.Settings with { DisabledOU = "", Offboarding = new OffboardingSettings { TargetOU = "OU=Archive," + TestDomain.UsersOu } }));
+        Assert.Contains("target OU", Assert.Single(Problems(TestDomain.Settings with { Offboarding = new OffboardingSettings { TargetOU = "OU=X," + TestDomain.Base } })), StringComparison.Ordinal);
+        Assert.Contains("search base", Assert.Single(Problems(TestDomain.Settings with { Offboarding = new OffboardingSettings { SearchBase = "OU=X," + TestDomain.Base } })), StringComparison.Ordinal);
+
+        // The plan shows the same specific message.
+        var d = TestDomain.Standard();
+        var plan = OffboardingPlanner.Plan(d.Get("U00001"), [], new OffboardingRequest { Reason = "r", Ticket = "1", Operator = "op" }, d.Context(TestDomain.Settings with { DisabledOU = "" }));
+        Assert.Contains(plan.Issues, i => i.Code == "OU_NOT_CONFIGURED" && i.Message.Contains("There is no destination", StringComparison.Ordinal));
+    }
+}
