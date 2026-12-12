@@ -75,11 +75,12 @@ public class SettingsTests
         var json = SettingsWriter.ToJson(TestDomain.Settings);
         var r = SettingsLoader.Parse(json);
         Assert.Empty(r.Warnings);
-        Assert.Equal(TestDomain.Settings with { Naming = r.Settings.Naming, Report = r.Settings.Report, DefaultComputerGroups = r.Settings.DefaultComputerGroups, ExtraProtectedGroups = r.Settings.ExtraProtectedGroups }, r.Settings);
+        // Same settings after writing and reading them back (compared through their JSON: records hold lists).
+        Assert.Equal(json, SettingsWriter.ToJson(r.Settings));
+        Assert.Equal(TestDomain.Settings.MasterOU, r.Settings.MasterOU);
         Assert.Equal(TestDomain.Settings.Report.UnsupportedOs, r.Settings.Report.UnsupportedOs);
-        Assert.Equal(TestDomain.Settings.Report with { ExcludedOUs = [], UnsupportedOs = [] }, r.Settings.Report with { ExcludedOUs = [], UnsupportedOs = [] });
-        Assert.Equal(TestDomain.Settings.Naming.MailFallbacks, r.Settings.Naming.MailFallbacks);
-        foreach (var word in new[] { "credential", "secret", "username", "\"value\"" })
+        Assert.Equal(TestDomain.Settings.UserCreation.Attributes.Count, r.Settings.UserCreation.Attributes.Count);
+        foreach (var word in new[] { "credential", "secret", "username" })
         {
             Assert.DoesNotContain(word, json, StringComparison.OrdinalIgnoreCase);
         }

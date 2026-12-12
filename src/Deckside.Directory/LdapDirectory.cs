@@ -213,6 +213,35 @@ public sealed class LdapDirectory : IDirectory
         }
     }
 
+    public bool IsProtectedFromDeletion(string dn) => DeletionProtection.IsProtected(ReadDacl(dn));
+
+    public void SetProtectedFromDeletion(string dn, bool protect)
+    {
+        var updated = DeletionProtection.Apply(ReadDacl(dn), protect);
+        if (updated is null)
+        {
+            return; // already as asked
+        }
+
+        var request = new ModifyRequest(dn, DirectoryAttributeOperation.Replace, "nTSecurityDescriptor", updated);
+        request.Controls.Add(new SecurityDescriptorFlagControl(SecurityMasks.Dacl));
+        Send(request);
+    }
+
+    /// <summary>Reads only the DACL of the object (SD flags control), which any reader of the object may read.</summary>
+    private byte[] ReadDacl(string dn)
+    {
+        var request = new SearchRequest(dn, "(objectClass=*)", SearchScope.Base, "nTSecurityDescriptor");
+        request.Controls.Add(new SecurityDescriptorFlagControl(SecurityMasks.Dacl));
+        var response = (SearchResponse)Send(request);
+        if (response.Entries.Count == 0 || response.Entries[0].Attributes["nTSecurityDescriptor"] is not { } attribute)
+        {
+            throw new DirectoryException("LDAP_NOSUCHATTRIBUTE", dn);
+        }
+
+        return ((byte[][])attribute.GetValues(typeof(byte[])))[0];
+    }
+
     public void Dispose() => connection.Dispose();
 
     private DirectoryResponse Send(DirectoryRequest request)

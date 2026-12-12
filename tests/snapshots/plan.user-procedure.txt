@@ -1,0 +1,31 @@
+Create user
+Target OU: OU=Staff,OU=Deckside Test,DC=example,DC=local
+DN: CN=PÉREZ GARCÍA José Luis,OU=Staff,OU=Deckside Test,DC=example,DC=local
+Attributes
+  objectClass = user
+  cn = PÉREZ GARCÍA José Luis
+  sAMAccountName = U81051
+  givenName = José Luis
+  sn = PÉREZ GARCÍA
+  displayName = PÉREZ GARCÍA José Luis
+  mail = Joseluis.Perezgarcia@example.com
+  userPrincipalName = Joseluis.Perezgarcia@example.com
+  title = Analyst
+  physicalDeliveryOfficeName = North
+  department = Finance
+  employeeNumber = 7001
+  l = Example City
+  company = Example Corp
+  description = Created by Deckside
+  c = MX
+  co = Mexico
+  countryCode = 484
+  userAccountControl = 514
+Groups to add (0)
+Steps
+  1. Create the account disabled (userAccountControl = 514).
+  2. Set the initial password (encrypted connection; it is never logged).
+  3. User must change the password at next logon (pwdLastSet = 0).
+  4. Enable the account (userAccountControl = 512).
+  5. Protect the account from accidental deletion.
+NOTE [SEQUENCE_PREVIOUS] The last number was U81050 (CN=Raul Mar,OU=Other,DC=example,DC=local).

@@ -53,6 +53,9 @@ public sealed record AppSettings
 
     public OffboardingSettings Offboarding { get; init; } = new();
 
+    /// <summary>The "new user" procedure: form fields, account patterns and attribute expressions.</summary>
+    public Procedures.UserCreationSettings UserCreation { get; init; } = new();
+
     public ReportSettings Report { get; init; } = new();
 
     /// <summary>DNs of the groups proposed for every new computer.</summary>
@@ -111,8 +114,34 @@ public sealed record PasswordSettings
 
 public sealed record OffboardingSettings
 {
-    /// <summary>Tokens: {date} {ticket} {reason} {operator} {previous}.</summary>
+    /// <summary>Tokens: {date} {ticket} {reason} {operator} {previous}. Empty = description is not changed.</summary>
     public string DescriptionPattern { get; init; } = "Disabled {date} | {ticket} | {reason} | {operator}";
+
+    /// <summary>Where the account is looked for. Empty = the users OU. Must be inside the master OU.</summary>
+    public string SearchBase { get; init; } = "";
+
+    /// <summary>Where the account is moved. Empty = the disabled OU. Must be inside the master OU.</summary>
+    public string TargetOU { get; init; } = "";
+
+    /// <summary>Culture for <c>upper</c>/<c>proper</c> and dates in the changes.</summary>
+    public string Culture { get; init; } = "es-MX";
+
+    /// <summary>Attribute changes, in order (e.g. title, an extensionAttribute, hide from address lists, clear manager).</summary>
+    public IReadOnlyList<Procedures.ChangeRule> Changes { get; init; } = [];
+
+    /// <summary>Proposed group removal (the operator sees it as a check box and can change it on each offboarding).</summary>
+    public Procedures.GroupRemoval GroupRemoval { get; init; } = Procedures.GroupRemoval.Managed;
+
+    public bool Disable { get; init; } = true;
+
+    /// <summary>
+    /// If the account is protected from accidental deletion it cannot be moved: remove the protection first and
+    /// put it back after the move. Without this, a protected account is refused.
+    /// </summary>
+    public bool UnprotectToMove { get; init; }
+
+    /// <summary>Protect the account from accidental deletion after the move, even if it was not protected before.</summary>
+    public bool ProtectAfter { get; init; }
 }
 
 public sealed record ReportSettings

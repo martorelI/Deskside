@@ -184,6 +184,8 @@ internal sealed class TestDomain : IUniquenessChecker
 
     public bool IsDnsHostNameTaken(string host) => Any("dNSHostName", host);
 
+    public bool IsValueTaken(string attribute, string value) => Any(attribute, value);
+
     private bool Any(string attribute, string value) =>
         Objects.Any(o => o.GetAll(attribute).Contains(value, StringComparer.OrdinalIgnoreCase));
 }

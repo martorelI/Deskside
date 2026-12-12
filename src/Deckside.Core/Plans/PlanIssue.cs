@@ -60,4 +60,7 @@ public interface IUniquenessChecker
     bool IsDnTaken(string dn);
 
     bool IsDnsHostNameTaken(string dnsHostName);
+
+    /// <summary>Some object in the domain has <paramref name="value"/> in <paramref name="attribute"/> (e.g. employeeNumber, displayName).</summary>
+    bool IsValueTaken(string attribute, string value);
 }

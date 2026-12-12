@@ -1,9 +1,14 @@
 # Spanish texts of Deckside.Core: English<TAB>Spanish (no accents, as in Rackside's es.tsv).
 "Disabled since" is the last change of userAccountControl (replication metadata) or, if it could not be read, whenChanged.	"Deshabilitado desde" es el ultimo cambio de userAccountControl (metadatos de replicacion) o, si no se pudo leer, whenChanged.
+(cleared)	(vaciado)
 (none)	(ninguna)
 Account	Cuenta
+Account created disabled: {0}	Cuenta creada deshabilitada: {0}
+Account disabled.	Cuenta deshabilitada.
+Account enabled.	Cuenta habilitada.
 Account expires	Caducidad de la cuenta
 Add it to the groups.	Agregarla a los grupos.
+Added to {0}	Agregada a {0}
 An object already exists with the DN {0}	Ya existe un objeto con el DN {0}
 Assign / change profile	Asignar / cambiar perfil
 Attributes	Atributos
@@ -14,6 +19,8 @@ Choose at least one profile.	Elige al menos un perfil.
 Computer	Equipo
 Computers	Equipos
 Computers read	Equipos leidos
+Could not add it to {0}: {1}	No se pudo agregar a {0}: {1}
+Could not protect it from accidental deletion: {0}	No se pudo proteger contra eliminacion accidental: {0}
 Create computer	Alta de equipo
 Create the account disabled (userAccountControl = 514).	Crear la cuenta deshabilitada (userAccountControl = 514).
 Create user	Alta de usuario
@@ -42,6 +49,7 @@ Expired on	Caduco el
 Expired or expiring accounts	Cuentas caducadas o por caducar
 Expires on	Caduca el
 Expiry from msDS-UserPasswordExpiryTimeComputed (it honors fine-grained password policies). Includes disabled users.	Caducidad segun msDS-UserPasswordExpiryTimeComputed (respeta las directivas de contrasena especificas). Incluye usuarios deshabilitados.
+failed: {0}	fallo: {0}
 Generated	Generado
 Given name and first surname are required.	El nombre y el primer apellido son obligatorios.
 Group not found: {0}	No se encontro el grupo: {0}
@@ -53,6 +61,7 @@ Groups to remove	Grupos a quitar
 Health report	Reporte de salud
 Inactive computers	Equipos inactivos
 Inactive users	Usuarios inactivos
+Initial password set.	Contrasena inicial puesta.
 Invalid account name: {0}	Nombre de cuenta invalido: {0}
 Invalid computer name (up to 15 letters, digits or '-'): {0}	Nombre de equipo invalido (hasta 15 letras, digitos o '-'): {0}
 Invalid group DN: {0}	DN de grupo invalido: {0}
@@ -65,13 +74,16 @@ Locked out or with bad passwords	Bloqueados o con contrasenas erroneas
 Locked since	Bloqueado desde
 Machine password age (days)	Edad de la contrasena del equipo (dias)
 Move to	Mover a
+Moved to {0}	Movida a {0}
 Name	Nombre
 Never expires	Nunca caduca
 Never logged on	Nunca inicio sesion
 No	No
+No account of the pattern {0} exists yet; starting at {1}.	Todavia no existe ninguna cuenta del patron {0}; se empieza en {1}.
 No e-mail address could be built: {0}	No se pudo armar un correo: {0}
 Not required	No obligatoria
 NOTE	NOTA
+Nothing was created: {0}	No se creo nada: {0}
 Objects	Objetos
 Objects in excluded OUs	Objetos en OUs excluidas
 Operating system	Sistema operativo
@@ -84,22 +96,35 @@ Password policy exceptions	Excepciones a la politica de contrasenas
 Passwords about to expire	Contrasenas por caducar
 Profile not found: {0}	No se encontro el perfil: {0}
 Profiles	Perfiles
+Protect the account from accidental deletion.	Proteger la cuenta contra eliminacion accidental.
 Protected account (adminCount or built-in), Deckside never changes it: {0}	Cuenta protegida (adminCount o integrada), Deckside nunca la modifica: {0}
+Protected from accidental deletion.	Protegida contra eliminacion accidental.
 Protected group, Deckside never changes its members: {0}	Grupo protegido, Deckside nunca cambia sus miembros: {0}
 Protected group, it is not removed: {0}	Grupo protegido, no se quita: {0}
+Protection from accidental deletion removed (to move it).	Proteccion contra eliminacion accidental quitada (para moverla).
+Protection from accidental deletion restored.	Proteccion contra eliminacion accidental restaurada.
+Protects the account from accidental deletion after the move.	Protege la cuenta contra eliminacion accidental despues de moverla.
 Reading computers of {0}...	Leyendo equipos de {0}...
 Reading the disable date of {0} of {1} disabled objects...	Leyendo la fecha de deshabilitado de {0} de {1} objetos deshabilitados...
 Reading users of {0}...	Leyendo usuarios de {0}...
+Removed from {0}	Quitada de {0}
+Removes the protection from accidental deletion to move the account.	Quita la proteccion contra eliminacion accidental para mover la cuenta.
 Rows	Filas
 Server	Servidor
 Set the initial password (encrypted connection; it is never logged).	Poner la contrasena inicial (conexion cifrada; nunca se registra).
 Steps	Pasos
+Stopped: {0}	Detenido: {0}
+Stopped: {0}. The account exists but stays disabled; fix it and enable it by hand.	Detenido: {0}. La cuenta existe pero queda deshabilitada; corrigela y habilitala a mano.
 Summary	Resumen
 Table	Tabla
 Target OU	OU destino
+The account could not be read back after creating it.	No se pudo releer la cuenta despues de crearla.
 The account is already in the disabled OU.	La cuenta ya esta en la OU de deshabilitados.
+The account is no longer at {0}. Nothing was changed; search it again.	La cuenta ya no esta en {0}. No se cambio nada; buscala de nuevo.
 The account is outside the users OU, it can be read but not changed: {0}	La cuenta esta fuera de la OU de usuarios: se puede leer, pero no modificar: {0}
+The account is protected from accidental deletion and cannot be moved. Enable "Unprotect to move" in the offboarding settings.	La cuenta esta protegida contra eliminacion accidental y no se puede mover. Activa "Quitar proteccion para mover" en los ajustes de bajas.
 The account was already disabled; it is only moved.	La cuenta ya estaba deshabilitada; solo se mueve.
+The account {0} already exists in the domain.	La cuenta {0} ya existe en el dominio.
 The computer name is already used in the domain: {0}	El nombre de equipo ya existe en el dominio: {0}
 The computers OU is not configured (or it is outside the master OU).	La OU de equipos no esta configurada (o esta fuera de la OU maestra).
 The domain (or the e-mail domain / UPN suffix) is not configured.	El dominio (o el dominio de correo / sufijo UPN) no esta configurado.
@@ -108,17 +133,23 @@ The group is outside the master OU, Deckside does not change it: {0}	El grupo es
 The last number was {0} ({1}).	El ultimo numero era {0} ({1}).
 The manager must be the DN of a user: {0}	El jefe debe ser el DN de un usuario: {0}
 The master OU, the users OU and the disabled OU must be configured.	Hay que configurar la OU maestra, la de usuarios y la de deshabilitados.
+The name (CN) of the new account is empty.	El nombre (CN) de la cuenta nueva esta vacio.
 The name has characters that are not letters: {0}	El nombre tiene caracteres que no son letras: {0}
 The name {0} already exists in the domain; using {1}.	El nombre {0} ya existe en el dominio; se usa {1}.
+The new-user procedure of the settings has a problem: {0}	El procedimiento de alta de los ajustes tiene un problema: {0}
 The object already has exactly the groups of the profile.	El objeto ya tiene exactamente los grupos del perfil.
 The object is outside the configured OU, it can be read but not changed: {0}	El objeto esta fuera de la OU configurada: se puede leer, pero no modificar: {0}
+The offboarding procedure of the settings has a problem: {0}	El procedimiento de bajas de los ajustes tiene un problema: {0}
 The profile {0} is not for this kind of object.	El perfil {0} no es para este tipo de objeto.
+The protection could not be restored, check it by hand: {0}	No se pudo restaurar la proteccion, revisala a mano: {0}
 The reason is required.	El motivo es obligatorio.
 The target OU is outside the computers OU: {0}	La OU destino esta fuera de la OU de equipos: {0}
 The target OU is outside the users OU: {0}	La OU destino esta fuera de la OU de usuarios: {0}
 The ticket is required.	El ticket es obligatorio.
 The UPN is already used: {0}	El UPN ya esta en uso: {0}
+The user must change the password at next logon.	El usuario debe cambiar la contrasena al iniciar sesion.
 The users OU is not configured (or it is outside the master OU).	La OU de usuarios no esta configurada (o esta fuera de la OU maestra).
+the value does not have the expected format.	el valor no tiene el formato esperado.
 There are no more numbers in the pattern {0}.	Ya no quedan numeros en el patron {0}.
 Type	Tipo
 Unsupported operating systems	Sistemas operativos sin soporte
@@ -132,7 +163,16 @@ Version	Version
 WARNING	AVISO
 With problems	Con problemas
 Yes	Si
+{0} '{1}' is already used by another object ({2}).	{0} '{1}' ya lo usa otro objeto ({2}).
+{0} '{1}' was taken by another object after the preview. Nothing was created; preview again.	{0} '{1}' lo tomo otro objeto despues de la vista previa. No se creo nada; vuelve a previsualizar.
+{0} = {1}	{0} = {1}
+{0} cleared.	{0} vaciado.
 {0} is longer than {1} characters.	{0} tiene mas de {1} caracteres.
 {0} is not a user account.	{0} no es una cuenta de usuario.
+{0} is required.	{0} es obligatorio.
 {0} numbers were already taken and were skipped.	{0} numeros ya estaban ocupados y se saltaron.
 {0} was taken; using {1}.	{0} ya estaba ocupado; se usa {1}.
+{0}: '{1}' already exists in the domain (possible namesake).	{0}: '{1}' ya existe en el dominio (posible homonimo).
+{0}: '{1}' was taken; using '{2}'.	{0}: '{1}' ya estaba ocupado; se usa '{2}'.
+{0}: choose a value of the list.	{0}: elige un valor de la lista.
+{0}: {1}	{0}: {1}

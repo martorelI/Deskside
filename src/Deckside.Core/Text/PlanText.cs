@@ -37,6 +37,42 @@ public static class PlanText
         return sb.ToString();
     }
 
+    public static string Render(Procedures.UserCreationPlan plan, Translator t)
+    {
+        var sb = new StringBuilder();
+        Line(sb, t.T("Create user"));
+        Field(sb, t.T("Target OU"), plan.TargetOu);
+        Field(sb, "DN", plan.Dn);
+        AppendAttributes(sb, t, plan.Attributes);
+        AppendGroups(sb, t.T("Groups to add"), plan.GroupsToAdd, '+');
+        if (plan.CanExecute)
+        {
+            Line(sb, t.T("Steps"));
+            var n = 1;
+            void Step(string text) => Line(sb, "  " + (n++).ToString(CultureInfo.InvariantCulture) + ". " + text);
+            Step(t.T("Create the account disabled (userAccountControl = 514)."));
+            Step(t.T("Set the initial password (encrypted connection; it is never logged)."));
+            if (plan.MustChangePassword)
+            {
+                Step(t.T("User must change the password at next logon (pwdLastSet = 0)."));
+            }
+
+            Step(t.T("Enable the account (userAccountControl = 512)."));
+            if (plan.ProtectFromDeletion)
+            {
+                Step(t.T("Protect the account from accidental deletion."));
+            }
+
+            if (plan.GroupsToAdd.Count > 0)
+            {
+                Step(t.T("Add it to the groups."));
+            }
+        }
+
+        AppendIssues(sb, t, plan.Issues);
+        return sb.ToString();
+    }
+
     public static string Render(CreateComputerPlan plan, Translator t)
     {
         var sb = new StringBuilder();
@@ -59,7 +95,26 @@ public static class PlanText
         {
             Field(sb, t.T("Move to"), plan.NewDn);
             Field(sb, "userAccountControl", Num(plan.AccountControlBefore) + " -> " + Num(plan.AccountControlAfter));
-            Field(sb, "description", Quote(plan.DescriptionBefore) + " -> " + Quote(plan.DescriptionAfter));
+            if (!string.Equals(plan.DescriptionBefore, plan.DescriptionAfter, StringComparison.Ordinal))
+            {
+                Field(sb, "description", Quote(plan.DescriptionBefore) + " -> " + Quote(plan.DescriptionAfter));
+            }
+
+            foreach (var c in plan.Changes)
+            {
+                Field(sb, c.Name, Quote(string.Join("; ", c.Before)) + " -> " + (c.After.Count == 0 ? t.T("(cleared)") : Quote(string.Join("; ", c.After))));
+            }
+
+            if (plan.UnprotectFirst)
+            {
+                Line(sb, t.T("Removes the protection from accidental deletion to move the account."));
+            }
+
+            if (plan.ProtectAfter)
+            {
+                Line(sb, t.T("Protects the account from accidental deletion after the move."));
+            }
+
             AppendGroups(sb, t.T("Groups before"), plan.GroupsBefore, '·');
             AppendGroups(sb, t.T("Groups to remove"), plan.GroupsToRemove, '-');
         }

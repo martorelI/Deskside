@@ -35,7 +35,141 @@
     "MinimumLength": 12
   },
   "Offboarding": {
-    "DescriptionPattern": "Disabled {date} | {ticket} | {reason} | {operator}"
+    "DescriptionPattern": "Disabled {date} | {ticket} | {reason} | {operator}",
+    "SearchBase": "",
+    "TargetOU": "",
+    "Culture": "es-MX",
+    "Changes": [],
+    "GroupRemoval": "Managed",
+    "Disable": true,
+    "UnprotectToMove": false,
+    "ProtectAfter": false
+  },
+  "UserCreation": {
+    "TargetOU": "",
+    "Culture": "es-MX",
+    "Fields": [
+      {
+        "Key": "given",
+        "Label": "Given name",
+        "Required": true,
+        "Pattern": "",
+        "PatternMessage": "",
+        "Choices": [],
+        "UniqueAttribute": "",
+        "Default": ""
+      },
+      {
+        "Key": "surname",
+        "Label": "Surname",
+        "Required": true,
+        "Pattern": "",
+        "PatternMessage": "",
+        "Choices": [],
+        "UniqueAttribute": "",
+        "Default": ""
+      },
+      {
+        "Key": "employeeId",
+        "Label": "Employee ID",
+        "Required": false,
+        "Pattern": "^\\d*$",
+        "PatternMessage": "Digits only",
+        "Choices": [],
+        "UniqueAttribute": "employeeID",
+        "Default": ""
+      },
+      {
+        "Key": "department",
+        "Label": "Department",
+        "Required": false,
+        "Pattern": "",
+        "PatternMessage": "",
+        "Choices": [],
+        "UniqueAttribute": "",
+        "Default": ""
+      },
+      {
+        "Key": "title",
+        "Label": "Title",
+        "Required": false,
+        "Pattern": "",
+        "PatternMessage": "",
+        "Choices": [],
+        "UniqueAttribute": "",
+        "Default": ""
+      }
+    ],
+    "AccountPatterns": [
+      {
+        "Label": "Default",
+        "Pattern": "U{seq:5}",
+        "FirstNumber": 1
+      }
+    ],
+    "Cn": {
+      "Name": "cn",
+      "Value": "$displayName",
+      "Unique": "Error",
+      "Fallbacks": [
+        "$displayName + \" (\" + $sam + \")\""
+      ]
+    },
+    "Attributes": [
+      {
+        "Name": "givenName",
+        "Value": "proper(trim(given))",
+        "Unique": "None",
+        "Fallbacks": []
+      },
+      {
+        "Name": "sn",
+        "Value": "proper(trim(surname))",
+        "Unique": "None",
+        "Fallbacks": []
+      },
+      {
+        "Name": "displayName",
+        "Value": "$givenName + \" \" + $sn",
+        "Unique": "Warn",
+        "Fallbacks": []
+      },
+      {
+        "Name": "mail",
+        "Value": "lower(nospaces(noaccents(first(given)))) + \".\" + lower(nospaces(noaccents(surname))) + \"@\" + $domain",
+        "Unique": "Error",
+        "Fallbacks": [
+          "lower(nospaces(noaccents(first(given)))) + \".\" + lower(nospaces(noaccents(surname))) + $n + \"@\" + $domain"
+        ]
+      },
+      {
+        "Name": "userPrincipalName",
+        "Value": "$sam + \"@\" + $domain",
+        "Unique": "Error",
+        "Fallbacks": []
+      },
+      {
+        "Name": "employeeID",
+        "Value": "trim(employeeId)",
+        "Unique": "None",
+        "Fallbacks": []
+      },
+      {
+        "Name": "department",
+        "Value": "trim(department)",
+        "Unique": "None",
+        "Fallbacks": []
+      },
+      {
+        "Name": "title",
+        "Value": "trim(title)",
+        "Unique": "None",
+        "Fallbacks": []
+      }
+    ],
+    "TypedPassword": false,
+    "MustChangePassword": true,
+    "ProtectFromDeletion": false
   },
   "Report": {
     "BaseOU": "",

@@ -63,7 +63,8 @@ public static class SettingsLoader
                 RequireTicket = r.Bool("RequireTicket", d.RequireTicket),
                 Naming = ReadNaming(r.Object("Naming")),
                 Password = ReadPassword(r.Object("Password")),
-                Offboarding = ReadOffboarding(r.Object("Offboarding")),
+                Offboarding = ReadSection(r, "Offboarding", new OffboardingSettings(), Plans.OffboardingPlanner.Validate),
+                UserCreation = ReadSection(r, "UserCreation", new Procedures.UserCreationSettings(), Procedures.UserCreationProcedure.Validate),
                 Report = ReadReport(r.Object("Report")),
                 DefaultComputerGroups = r.StringList("DefaultComputerGroups", DistinguishedName.IsValid),
                 ExtraProtectedGroups = r.StringList("ExtraProtectedGroups", v => v.Length > 0),
@@ -131,20 +132,52 @@ public static class SettingsLoader
 
     public static readonly IReadOnlyList<string> OffboardingTokens = ["date", "ticket", "reason", "operator", "previous"];
 
-    private static OffboardingSettings ReadOffboarding(Reader? r)
+    /// <summary>Options of the procedure sections (deserialized as a whole; enums as text).</summary>
+    internal static readonly JsonSerializerOptions ProcedureJson = new()
     {
-        var d = new OffboardingSettings();
-        if (r is null)
+        PropertyNameCaseInsensitive = true,
+        ReadCommentHandling = JsonCommentHandling.Skip,
+        AllowTrailingCommas = true,
+        Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() },
+        Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+    };
+
+    /// <summary>
+    /// A procedure section is read as a whole. If it cannot be read the default is used; if it is read but has
+    /// problems it is kept (so the operator can fix it in Settings) and each problem becomes a warning: the
+    /// planners refuse to run a procedure with problems.
+    /// </summary>
+    private static T ReadSection<T>(Reader r, string key, T fallback, Func<T, IReadOnlyList<string>> validate) where T : class
+    {
+        var element = r.Raw(key);
+        if (element is null)
         {
-            return d;
+            return fallback;
         }
 
-        var result = new OffboardingSettings
+        T? value;
+        try
         {
-            DescriptionPattern = r.String("DescriptionPattern", d.DescriptionPattern, v => IsPattern(v, OffboardingTokens)),
-        };
-        r.ReportUnknown();
-        return result;
+            value = element.Value.Deserialize<T>(ProcedureJson);
+        }
+        catch (JsonException ex)
+        {
+            r.Warn(key, "INVALID_VALUE", ex.Message);
+            return fallback;
+        }
+
+        if (value is null)
+        {
+            r.Warn(key, "INVALID_VALUE", null);
+            return fallback;
+        }
+
+        foreach (var problem in validate(value))
+        {
+            r.Warn(key, "PROCEDURE_INVALID", problem);
+        }
+
+        return value;
     }
 
     private static ReportSettings ReadReport(Reader? r)
@@ -336,6 +369,9 @@ public static class SettingsLoader
             return result;
         }
 
+        /// <summary>The raw element of a key (null if missing).</summary>
+        public JsonElement? Raw(string key) => TryGet(key, out var e) ? e.Clone() : null;
+
         public Reader? Object(string key)
         {
             if (!TryGet(key, out var e))
@@ -379,7 +415,7 @@ public static class SettingsLoader
             return false;
         }
 
-        private void Warn(string key, string code, string? value) => warnings.Add(new SettingsWarning(path + key, code, value));
+        public void Warn(string key, string code, string? value) => warnings.Add(new SettingsWarning(path + key, code, value));
     }
 }
 
@@ -428,9 +464,10 @@ public static class SettingsWriter
             w.WriteNumber("MinimumLength", s.Password.MinimumLength);
             w.WriteEndObject();
 
-            w.WriteStartObject("Offboarding");
-            w.WriteString("DescriptionPattern", s.Offboarding.DescriptionPattern);
-            w.WriteEndObject();
+            w.WritePropertyName("Offboarding");
+            JsonSerializer.Serialize(w, s.Offboarding, SettingsLoader.ProcedureJson);
+            w.WritePropertyName("UserCreation");
+            JsonSerializer.Serialize(w, s.UserCreation, SettingsLoader.ProcedureJson);
 
             w.WriteStartObject("Report");
             w.WriteString("BaseOU", s.Report.BaseOU);

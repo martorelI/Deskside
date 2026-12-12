@@ -41,20 +41,75 @@ internal sealed class RecordingDirectory(TestDomain domain) : IDirectory
             SearchDepth.Base => DistinguishedName.AreEqual(o.Dn, baseDn),
             SearchDepth.OneLevel => DistinguishedName.IsChildOf(o.Dn, baseDn),
             _ => DistinguishedName.IsDescendantOf(o.Dn, baseDn),
-        })];
+        } && TestFilter.Matches(filter, o))];
 
-    public void Add(string dn, IReadOnlyList<AttributeChange> attributes) => Writes.Add("ADD " + dn);
+    public void Add(string dn, IReadOnlyList<AttributeChange> attributes)
+    {
+        Writes.Add("ADD " + dn);
+        domain.Objects.Add(TestDomain.Obj(dn, [.. attributes.Select(a => (a.Name, a.After))]));
+    }
 
-    public void Modify(string dn, IReadOnlyList<AttributeModification> changes) =>
+    public void Modify(string dn, IReadOnlyList<AttributeModification> changes)
+    {
         Writes.Add("MODIFY " + dn + " " + string.Join(",", changes.Select(c => c.Name)));
+        Replace(dn, o =>
+        {
+            var attributes = o.Attributes.ToDictionary(a => a.Key, a => a.Value, StringComparer.OrdinalIgnoreCase);
+            foreach (var c in changes)
+            {
+                if (c.Kind == ModificationKind.Delete && c.Values.Count == 0)
+                {
+                    attributes.Remove(c.Name);
+                }
+                else
+                {
+                    attributes[c.Name] = c.Values;
+                }
+            }
 
-    public void Move(string dn, string newParentDn) => Writes.Add("MOVE " + dn + " -> " + newParentDn);
+            return new DirectoryObject(o.Dn, attributes);
+        });
+    }
+
+    public void Move(string dn, string newParentDn)
+    {
+        Writes.Add("MOVE " + dn + " -> " + newParentDn);
+        Replace(dn, o => new DirectoryObject(DistinguishedName.FirstRdn(o.Dn) + "," + newParentDn, o.Attributes));
+    }
+
+    private void Replace(string dn, Func<DirectoryObject, DirectoryObject> change)
+    {
+        var i = domain.Objects.FindIndex(o => DistinguishedName.AreEqual(o.Dn, dn));
+        if (i < 0)
+        {
+            throw new DirectoryException("LDAP_NOSUCHOBJECT", dn);
+        }
+
+        domain.Objects[i] = change(domain.Objects[i]);
+    }
 
     public void AddMember(string groupDn, string memberDn) => Writes.Add("ADDMEMBER " + groupDn + " " + memberDn);
 
     public void RemoveMember(string groupDn, string memberDn) => Writes.Add("REMOVEMEMBER " + groupDn + " " + memberDn);
 
     public void SetPassword(string dn, string password) => Writes.Add("PASSWORD " + dn);
+
+    public HashSet<string> Protected { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+    public bool IsProtectedFromDeletion(string dn) => Protected.Contains(DistinguishedName.Normalize(dn));
+
+    public void SetProtectedFromDeletion(string dn, bool protect)
+    {
+        Writes.Add((protect ? "PROTECT " : "UNPROTECT ") + dn);
+        if (protect)
+        {
+            Protected.Add(DistinguishedName.Normalize(dn));
+        }
+        else
+        {
+            Protected.Remove(DistinguishedName.Normalize(dn));
+        }
+    }
 
     public void Dispose()
     {

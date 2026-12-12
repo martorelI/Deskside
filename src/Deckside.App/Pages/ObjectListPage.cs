@@ -69,8 +69,23 @@ internal sealed class ObjectListPage : Page
         SetBody(body);
 
         refresh = Action(Make.Secondary(S("Refresh"), async (_, _) => await LoadAsync()));
-        var create = Action(Make.Primary(kind == Kind.Users ? S("New user...") : S("New computer...")));
-        create.Enabled = false; // next phase
+        if (kind == Kind.Users)
+        {
+            Action(Make.Primary(S("New user..."), async (_, _) =>
+            {
+                using var dialog = new CreateUserDialog(App);
+                dialog.ShowDialog(FindForm());
+                if (dialog.AccountCreated)
+                {
+                    await LoadAsync();
+                }
+            }));
+        }
+        else
+        {
+            var create = Action(Make.Primary(S("New computer...")));
+            create.Enabled = false; // next phase
+        }
     }
 
     private string Ou => kind == Kind.Users ? App.Settings.UsersOU : App.Settings.ComputersOU;

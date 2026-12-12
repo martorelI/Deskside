@@ -16,14 +16,8 @@ namespace Deckside.Directory;
 /// </summary>
 public sealed class GuardedDirectory : IDirectory
 {
-    /// <summary>Never written by Deckside, in any operation.</summary>
-    public static readonly IReadOnlyList<string> ForbiddenAttributes =
-    [
-        "nTSecurityDescriptor", "member", "memberOf", "adminCount", "sIDHistory", "objectSid", "servicePrincipalName",
-        "msDS-AllowedToDelegateTo", "msDS-AllowedToActOnBehalfOfOtherIdentity", "msDS-KeyCredentialLink",
-        "altSecurityIdentities", "primaryGroupID", "scriptPath", "profilePath", "homeDirectory", "unicodePwd", "userPassword",
-        "gPLink", "gPOptions", "msDS-SupportedEncryptionTypes", "userCertificate", "msDS-GroupMSAMembership",
-    ];
+    /// <summary>Never written by Deckside, in any operation (shared with the planners).</summary>
+    public static IReadOnlyList<string> ForbiddenAttributes => WriteRules.ForbiddenAttributes;
 
     private const UserAccountControl DangerousFlags =
         UserAccountControl.TrustedForDelegation | UserAccountControl.TrustedToAuthForDelegation |
@@ -147,6 +141,15 @@ public sealed class GuardedDirectory : IDirectory
         }
 
         inner.SetPassword(dn, password);
+    }
+
+    public bool IsProtectedFromDeletion(string dn) => inner.IsProtectedFromDeletion(dn);
+
+    public void SetProtectedFromDeletion(string dn, bool protect)
+    {
+        RequireWritable();
+        RequireInside(dn);
+        inner.SetProtectedFromDeletion(dn, protect);
     }
 
     public void Dispose() => inner.Dispose();

@@ -34,6 +34,9 @@ internal sealed class SettingsPage : Page
     private readonly NumericUpDown machineDays = Make.Number(60, 1, 3650);
     private readonly CheckBox preciseDate = Make.Check(S("Precise \"disabled since\" date (replication metadata; one extra read per disabled object)"));
     private readonly TextBox unsupportedOs = Make.Input(width: 560);
+    private readonly TextBox creationJson = ProcedureEditor();
+    private readonly TextBox offboardingJson = ProcedureEditor();
+    private readonly Label procedureProblems = Make.Note("", Theme.Danger);
     private readonly Banner banner = new();
     private readonly Label warnings = Make.Note("", Theme.WarningColor);
     private readonly Card warningsCard = new(S("Warnings"));
@@ -76,6 +79,18 @@ internal sealed class SettingsPage : Page
         reportFields.Add(S("Unsupported OS"), unsupportedOs);
         reportFields.Full(Make.Note(S("Unsupported OS: texts separated by ';' that are looked for in the operating system name, e.g. Windows 7; Server 2012.")));
         reports.Add(reportFields);
+
+        var procedures = list.Add(new Card(S("Procedures"), S("How users are created and offboarded. Each attribute is an expression, e.g. upper(trim(surname)) + \" \" + proper(trim(given)). Fixed texts go in quotes.")));
+        procedures.Add(Make.Label(S("New user"), Theme.BodyBold));
+        procedures.Add(creationJson);
+        procedures.Add(Make.Label(S("Offboarding"), Theme.BodyBold));
+        procedures.Add(offboardingJson);
+        procedures.Add(Make.Row(Make.Secondary(S("Validate"), (_, _) => ValidateProcedures(out _, out _)), Make.Secondary(S("Restore defaults"), (_, _) => RestoreProcedures())));
+        procedures.Add(procedureProblems);
+        var help = Make.Note(S("Functions:") + Environment.NewLine + string.Join(Environment.NewLine, Deckside.Core.Expressions.Expression.Functions.Values.Select(f => "  " + f.Help)) +
+            Environment.NewLine + S("A form field is written by its Key; $name is a value computed above ($sam, $domain, $mail...). In fallbacks, $n counts 2, 3... In offboarding, attr(\"title\") is the current value and ticket, reason, operator are the typed data."));
+        help.MaximumSize = new Size(900, 0);
+        procedures.Add(help);
 
         var connection = list.Add(new Card(S("Connection"), S("Used at the next start: the login window proposes it.")));
         var connectionFields = new Fields();
@@ -120,6 +135,9 @@ internal sealed class SettingsPage : Page
         disabledOu.Text = s.DisabledOU;
         subOus.Checked = s.IncludeSubOUs;
         ticket.Checked = s.RequireTicket;
+        creationJson.Text = ToJson(s.UserCreation);
+        offboardingJson.Text = ToJson(s.Offboarding);
+        procedureProblems.Text = "";
         reportBase.Text = s.Report.BaseOU;
         excluded.Items.Clear();
         excluded.Items.AddRange([.. s.Report.ExcludedOUs]);
@@ -129,6 +147,74 @@ internal sealed class SettingsPage : Page
         machineDays.Value = Math.Clamp(s.Report.MachinePasswordMaxDays, 1, 3650);
         preciseDate.Checked = s.Report.PreciseDisableDate;
         unsupportedOs.Text = string.Join("; ", s.Report.UnsupportedOs);
+    }
+
+    private static TextBox ProcedureEditor() => new()
+    {
+        Multiline = true, ScrollBars = ScrollBars.Both, WordWrap = false, AcceptsReturn = true, AcceptsTab = true, Font = Theme.Mono, Height = 260,
+        BorderStyle = BorderStyle.FixedSingle, Margin = new Padding(0, 2, 0, 8), Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Top,
+    };
+
+    private static readonly System.Text.Json.JsonSerializerOptions Indented = new()
+    {
+        WriteIndented = true,
+        Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() },
+        Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+    };
+
+    private static string ToJson<T>(T value) =>
+        System.Text.Json.JsonSerializer.Serialize(value, Indented).Replace("\n", Environment.NewLine, StringComparison.Ordinal);
+
+    private static T? FromJson<T>(string text, List<string> problems, string label) where T : class
+    {
+        try
+        {
+            return System.Text.Json.JsonSerializer.Deserialize<T>(text, new System.Text.Json.JsonSerializerOptions
+            {
+                PropertyNameCaseInsensitive = true,
+                ReadCommentHandling = System.Text.Json.JsonCommentHandling.Skip,
+                AllowTrailingCommas = true,
+                Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() },
+            });
+        }
+        catch (System.Text.Json.JsonException ex)
+        {
+            problems.Add(label + ": " + ex.Message);
+            return null;
+        }
+    }
+
+    /// <summary>Reads both editors; returns false (and shows the problems) if they cannot be used.</summary>
+    private bool ValidateProcedures(out Deckside.Core.Procedures.UserCreationSettings? creation, out OffboardingSettings? offboarding)
+    {
+        var problems = new List<string>();
+        creation = FromJson<Deckside.Core.Procedures.UserCreationSettings>(creationJson.Text, problems, S("New user"));
+        offboarding = FromJson<OffboardingSettings>(offboardingJson.Text, problems, S("Offboarding"));
+        if (creation is not null)
+        {
+            problems.AddRange(Deckside.Core.Procedures.UserCreationProcedure.Validate(creation).Select(p => S("New user") + ": " + p));
+        }
+
+        if (offboarding is not null)
+        {
+            problems.AddRange(Deckside.Core.Plans.OffboardingPlanner.Validate(offboarding).Select(p => S("Offboarding") + ": " + p));
+        }
+
+        procedureProblems.ForeColor = problems.Count == 0 ? Theme.Success : Theme.Danger;
+        procedureProblems.Text = problems.Count == 0 ? "✓  " + S("Both procedures are valid.") : string.Join(Environment.NewLine, problems.Select(p => "•  " + p));
+        return creation is not null && offboarding is not null;
+    }
+
+    private void RestoreProcedures()
+    {
+        if (!Dialogs.Ask(FindForm(), S("Replace both procedures with the defaults? Your changes are lost when you save.")))
+        {
+            return;
+        }
+
+        creationJson.Text = ToJson(new Deckside.Core.Procedures.UserCreationSettings());
+        offboardingJson.Text = ToJson(new OffboardingSettings());
+        banner.Show("⚠  " + S("Remember to save."), Theme.WarningColor, Theme.WarningSoft);
     }
 
     private void ChooseOus()
@@ -180,6 +266,13 @@ internal sealed class SettingsPage : Page
 
     private void Save()
     {
+        // A procedure that cannot be read is not saved; one with problems is saved (and refused when it runs).
+        if (!ValidateProcedures(out var creation, out var offboarding))
+        {
+            banner.Show("⚠  " + S("A procedure is not valid JSON; nothing was saved."), Theme.Danger, Theme.DangerSoft);
+            return;
+        }
+
         var updated = App.Settings with
         {
             Language = language.SelectedIndex == 1 ? "es" : "en",
@@ -193,6 +286,8 @@ internal sealed class SettingsPage : Page
             DisabledOU = disabledOu.Text.Trim(),
             IncludeSubOUs = subOus.Checked,
             RequireTicket = ticket.Checked,
+            UserCreation = creation!,
+            Offboarding = offboarding!,
             Report = App.Settings.Report with
             {
                 BaseOU = reportBase.Text.Trim(),

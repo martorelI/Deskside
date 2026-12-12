@@ -47,16 +47,7 @@ public sealed class SequencePattern
         var end = pattern.IndexOf('}', start);
         var prefix = pattern[..start];
         var suffix = pattern[(end + 1)..];
-        if (prefix.Length > 0 && char.IsDigit(prefix[^1]))
-        {
-            throw new FormatException("The prefix cannot end with a digit (the number would be ambiguous): " + pattern);
-        }
-
-        if (suffix.Length > 0 && char.IsDigit(suffix[0]))
-        {
-            throw new FormatException("The suffix cannot start with a digit: " + pattern);
-        }
-
+        // A prefix that ends with digits (ABC81{seq:3}) is fine: names only match with exactly N digits after it.
         return new SequencePattern(pattern, prefix, digits, suffix);
     }
 

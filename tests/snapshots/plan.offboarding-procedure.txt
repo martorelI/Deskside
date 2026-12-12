@@ -1,0 +1,19 @@
+Disable and move
+Account: U81020
+DN: CN=Omar Vela,OU=Staff,OU=Deckside Test,DC=example,DC=local
+Move to: CN=Omar Vela,OU=Disabled,OU=Deckside Test,DC=example,DC=local
+userAccountControl: 512 -> 514
+title: "4521 - Buyer" -> "4521-DISABLED Nov 24, 2026 (Dec 24, 2026)"
+extensionAttribute4: "old" -> "Archive Dec 24, 2026"
+msExchHideFromAddressLists: "" -> "TRUE"
+manager: "CN=Ana Lopez,OU=Staff,OU=Deckside Test,DC=example,DC=local" -> (cleared)
+Removes the protection from accidental deletion to move the account.
+Protects the account from accidental deletion after the move.
+Groups before (3)
+  · CN=GG-Projects,OU=Groups,OU=Deckside Test,DC=example,DC=local
+  · CN=GG-Tier0,OU=Groups,OU=Deckside Test,DC=example,DC=local
+  · CN=GG-VPN,OU=Groups,OU=Deckside Test,DC=example,DC=local
+Groups to remove (2)
+  - CN=GG-Projects,OU=Groups,OU=Deckside Test,DC=example,DC=local
+  - CN=GG-VPN,OU=Groups,OU=Deckside Test,DC=example,DC=local
+WARNING [PROTECTED_GROUP_KEPT] Protected group, it is not removed: CN=GG-Tier0,OU=Groups,OU=Deckside Test,DC=example,DC=local

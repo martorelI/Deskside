@@ -1,10 +1,15 @@
 # Spanish texts of the window: English<TAB>Spanish (with accents).
 0 = default (389 / 636)	0 = predeterminado (389 / 636)
+A form field is written by its Key; $name is a value computed above ($sam, $domain, $mail...). In fallbacks, $n counts 2, 3... In offboarding, attr("title") is the current value and ticket, reason, operator are the typed data.	Un campo del formulario se escribe con su Key; $nombre es un valor calculado más arriba ($sam, $domain, $mail...). En las alternativas, $n cuenta 2, 3... En bajas, attr("title") es el valor actual y ticket, reason, operator son los datos capturados.
+A password is generated and shown only once, after creating the account.	Se genera una contraseña y se muestra una sola vez, después de crear la cuenta.
+A procedure is not valid JSON; nothing was saved.	Un procedimiento no es JSON válido; no se guardó nada.
 A query is running. Close anyway?	Hay una consulta en curso. ¿Cerrar de todos modos?
 A ticket is required for every change	Cada cambio requiere un ticket
 About	Acerca de
 Accept	Aceptar
 Account	Cuenta
+Account (pre-Windows 2000)	Cuenta (anterior a Windows 2000)
+Account pattern	Patrón de cuenta
 Add	Agregar
 Add by DN	Agregar por DN
 already expired	ya caducó
@@ -14,16 +19,20 @@ Authenticate with	Autenticar con
 Bad password attempts	Intentos de contraseña erróneos
 Base OU	OU base
 Base OU: {0}     Excluded: {1}	OU base: {0}     Excluidas: {1}
+Both procedures are valid.	Los dos procedimientos son válidos.
 Cancel	Cancelar
 Check the master OU	Verificar la OU maestra
 Check the OUs to leave out, with everything below them. Base: {0}	Marca las OUs que quieres dejar fuera, con todo lo que tienen debajo. Base: {0}
+Check the preview and press "Disable and move".	Revisa la vista previa y presiona "Deshabilitar y mover".
 Checking the master OU...	Verificando la OU maestra...
 Choose OUs...	Elegir OUs...
 Click a tile to see its table.	Haz clic en un recuadro para ver su tabla.
+Close	Cerrar
 Coming in a next phase	Llega en una próxima fase
 Computer	Equipo
 Computers	Equipos
 Computers OU	OU de equipos
+Confirm the password	Confirma la contraseña
 Connect	Conectar
 Connect to the domain	Conectar al dominio
 Connecting to {0}...	Conectando a {0}...
@@ -31,18 +40,27 @@ Connection	Conexión
 Copy	Copiar
 Could not connect to the server.	No se pudo conectar al servidor.
 Could not save the settings: {0}	No se pudieron guardar los ajustes: {0}
+Create	Crear
+Create the account {0} ({1}) in {2}?	¿Crear la cuenta {0} ({1}) en {2}?
 Credentials are never saved. The naming rules of users and computers will be configured here too.	Las credenciales nunca se guardan. Aquí también se configurarán las reglas para formar los nombres de usuarios y equipos.
+Data of the new user	Datos del usuario nuevo
 Deckside never changes that attribute.	Deckside nunca modifica ese atributo.
 Description	Descripción
+Disable an account and move it, with the changes of the offboarding procedure in Settings. Nothing is deleted.	Deshabilita una cuenta y la mueve, con los cambios del procedimiento de bajas de Ajustes. Nada se borra.
+Disable and move	Deshabilitar y mover
+Disable {0} and move it to {1}? Every change of the preview will be applied.	¿Deshabilitar {0} y moverla a {1}? Se aplicarán todos los cambios de la vista previa.
 Disabled	Deshabilitada
 Disabled OU	OU de deshabilitados
 Domain	Dominio
 Domain hygiene: disabled objects, expired passwords, inactivity, lockouts and more. Read only.	Saneamiento del dominio: objetos deshabilitados, contraseñas caducadas, inactividad, bloqueos y más. Solo lectura.
 Domain: empty = taken from the master OU.	Dominio: vacío = se toma de la OU maestra.
 Empty = master OU	Vacío = OU maestra
+empty = next of the pattern	vacío = siguiente del patrón
 Enabled	Habilitada
 Encrypted Windows LAPS passwords are decrypted with your Windows session (not the account typed at login): it must be an authorized decryptor.	Las contraseñas cifradas de Windows LAPS se descifran con tu sesión de Windows (no con la cuenta tecleada al conectar): debe ser un descifrador autorizado.
 Every change will be previewed, confirmed and recorded, and only inside the master OU.	Cada cambio se previsualizará, se confirmará y quedará registrado, y solo dentro de la OU maestra.
+Exactly what will be written. Nothing is changed until you press "Create".	Exactamente lo que se escribirá. No se cambia nada hasta que presiones "Crear".
+Exactly what will change. Nothing is changed until you confirm.	Exactamente lo que cambiará. No se cambia nada hasta que confirmes.
 Excluded OUs	OUs excluidas
 Exit	Salir
 Expires	Caduca
@@ -51,22 +69,29 @@ Export to Excel	Exportar a Excel
 Exporting...	Exportando...
 Filter by account, name or description...	Filtrar por cuenta, nombre o descripción...
 Filter...	Filtrar...
-Find an employee, check whether the account is still active, then disable it and move it to the disabled OU.	Busca a un empleado, revisa si su cuenta sigue activa, y luego deshabilítala y muévela a la OU de deshabilitados.
+Find the account	Buscar la cuenta
 Findings	Hallazgos
+Finished with problems ({0}). See the log and the record: {1}	Terminó con problemas ({0}). Revisa la bitácora y el registro: {1}
+Functions:	Funciones:
 General	General
 Generated	Generado
 Get password	Obtener contraseña
 Group templates to assign or change on users and computers, only with groups inside the master OU.	Plantillas de grupos para asignar o cambiar a usuarios y equipos, solo con grupos dentro de la OU maestra.
+Groups	Grupos
 Hide	Ocultar
+How users are created and offboarded. Each attribute is an expression, e.g. upper(trim(surname)) + " " + proper(trim(given)). Fixed texts go in quotes.	Cómo se dan de alta y de baja los usuarios. Cada atributo es una expresión, p. ej. upper(trim(surname)) + " " + proper(trim(given)). Los textos fijos van entre comillas.
 in {0} days	en {0} días
 Inactive after (days)	Inactivo después de (días)
 Include sub-OUs of the users and computers OUs	Incluir las sub-OUs de las OUs de usuarios y equipos
+Initial password	Contraseña inicial
+Initial password of {0}. It is shown only now and is not saved anywhere; the user must change it at next logon.	Contraseña inicial de {0}. Se muestra solo ahora y no se guarda en ningún lado; el usuario debe cambiarla al iniciar sesión.
 is inside the users OU (disabled users would stay in scope)	está dentro de la OU de usuarios (los deshabilitados seguirían en alcance)
 is not in the domain	no está en el dominio
 is not valid JSON, defaults are used	no es JSON válido, se usan los valores predeterminados
 is not valid, the default is used	no es válido, se usa el valor predeterminado
 is outside the master OU, it was cleared	está fuera de la OU maestra, se vació
 is unknown and ignored	es desconocido y se ignora
+Keep the groups	Conservar los grupos
 Language	Idioma
 Last change	Último cambio
 Last logon	Último inicio de sesión
@@ -83,7 +108,9 @@ Name	Nombre
 Name, NAME$ or full DNS name. It is searched in the whole domain; AD only returns the password if your account may read it.	Nombre, NOMBRE$ o nombre DNS completo. Se busca en todo el dominio; AD solo devuelve la contraseña si tu cuenta puede leerla.
 needs a master OU first, it was cleared	primero necesita una OU maestra, se vació
 New computer...	Nuevo equipo...
+New user	Nuevo usuario
 New user...	Nuevo usuario...
+No account {0} was found in the search base of the offboarding procedure.	No se encontró la cuenta {0} en la base de búsqueda del procedimiento de bajas.
 No base OU: set the master OU or the report base OU in Settings.	Sin OU base: configura la OU maestra o la OU base del reporte en Ajustes.
 No computer named {0} was found in {1}.	No se encontró ningún equipo llamado {0} en {1}.
 No LAPS password: the computer does not use LAPS, or your account may not read it.	Sin contraseña LAPS: el equipo no usa LAPS o tu cuenta no puede leerla.
@@ -91,8 +118,10 @@ No report yet	Todavía no hay reporte
 none	ninguno
 Nothing is ever created, changed or moved outside the master OU, including group memberships. The other OUs must be inside it.	Nunca se crea, modifica ni mueve nada fuera de la OU maestra, incluida la membresía de grupos. Las demás OUs deben estar dentro de ella.
 Offboarding	Bajas
+Offboarding {0}...	Dando de baja {0}...
 Old machine password (days)	Contraseña de equipo vieja (días)
 Open folder	Abrir carpeta
+Open record	Abrir registro
 Operating system	Sistema operativo
 Operator	Operador
 OUs excluded from the reports	OUs excluidas de los reportes
@@ -104,29 +133,41 @@ Password of {0} read. It is not saved anywhere.	Contraseña de {0} leída. No se
 Personal data	Datos personales
 Port	Puerto
 Precise "disabled since" date (replication metadata; one extra read per disabled object)	Fecha precisa de "deshabilitado desde" (metadatos de replicación; una lectura extra por objeto deshabilitado)
+Preparing the preview...	Preparando la vista previa...
 Press "Run report". Base OU, excluded OUs and thresholds are set in Settings.	Presiona "Generar reporte". La OU base, las OUs excluidas y los umbrales se configuran en Ajustes.
+Preview	Vista previa
+Procedures	Procedimientos
 Profiles	Perfiles
+protected from accidental deletion	protegida contra eliminación accidental
 Read	Leídos
 Read only. OU: {0}	Solo lectura. OU: {0}
 Reading the directory...	Leyendo el directorio...
 Reading the OUs...	Leyendo las OUs...
+Ready to create {0} ({1}).	Listo para crear {0} ({1}).
 Ready.	Listo.
+Reason	Motivo
 Refresh	Actualizar
 Remember the server	Recordar el servidor
 Remember to save.	Recuerda guardar.
 Remove	Quitar
+Remove every group (except protected ones)	Quitar todos los grupos (excepto los protegidos)
+Remove groups of profiles	Quitar los grupos de perfiles
+Replace both procedures with the defaults? Your changes are lost when you save.	¿Reemplazar ambos procedimientos por los predeterminados? Tus cambios se pierden al guardar.
 Report	Reporte
 Report ready: {0} users and {1} computers read, {2} findings, {3} objects excluded.	Reporte listo: {0} usuarios y {1} equipos leídos, {2} hallazgos, {3} objetos excluidos.
 Reports	Reportes
 Reports only read, so the base OU may be any OU (empty = the master OU). Objects inside an excluded OU are left out, with everything below it.	Los reportes solo leen, así que la OU base puede ser cualquier OU (vacío = la OU maestra). Los objetos dentro de una OU excluida se omiten, con todo lo que hay debajo.
+Restore defaults	Restaurar predeterminados
 Result	Resultado
 Run report	Generar reporte
 Running the report...	Generando el reporte...
+sAMAccountName (pre-Windows 2000 name). It is looked for in the search base of the offboarding procedure.	sAMAccountName (nombre anterior a Windows 2000). Se busca en la base de búsqueda del procedimiento de bajas.
 Save	Guardar
 Saved in {0}	Guardado en {0}
 Saved, with warnings (see below).	Guardado, con avisos (ver abajo).
 Saved.	Guardado.
 Scope	Alcance
+Search	Buscar
 Server	Servidor
 Server (IP or name)	Servidor (IP o nombre)
 Set the master OU or the report base OU first.	Primero configura la OU maestra o la OU base del reporte.
@@ -144,7 +185,9 @@ That is not a valid DN.	Eso no es un DN válido.
 The account or the password is not correct.	La cuenta o la contraseña no son correctas.
 The connection is always encrypted: LDAPS, or signing and sealing on port 389.	La conexión siempre va cifrada: LDAPS, o firma y sellado en el puerto 389.
 The connection is not encrypted, so it was refused.	La conexión no está cifrada, por eso se rechazó.
+The data changed: preview again.	Los datos cambiaron: vuelve a previsualizar.
 The data folders (records, reports, exports) contain personal data. Protecting them is the responsibility of the operator. Passwords (initial and LAPS) are never written to disk.	Las carpetas de datos (registros, reportes, exportaciones) contienen datos personales. Protegerlas es responsabilidad del operador. Las contraseñas (iniciales y de LAPS) nunca se escriben en disco.
+The fields and the way each attribute is built come from the new-user procedure in Settings.	Los campos y la forma de armar cada atributo vienen del procedimiento de alta de Ajustes.
 The language changes at the next start.	El idioma cambia en el próximo inicio.
 The LAPS value of this computer is not valid.	El valor LAPS de este equipo no es válido.
 The master OU does not belong to the connected domain: nothing can be changed.	La OU maestra no pertenece al dominio conectado: no se puede modificar nada.
@@ -154,8 +197,12 @@ The master OU is not a valid DN.	La OU maestra no es un DN válido.
 The master OU is not configured: nothing can be changed until it is set in Settings.	La OU maestra no está configurada: no se puede modificar nada hasta definirla en Ajustes.
 The object or the OU does not exist.	El objeto o la OU no existe.
 The OU is not configured (or it is outside the master OU).	La OU no está configurada (o está fuera de la OU maestra).
+The password does not meet the rules: {0}	La contraseña no cumple las reglas: {0}
 The password is encrypted and your Windows session cannot decrypt it (it is not an authorized decryptor).	La contraseña está cifrada y tu sesión de Windows no puede descifrarla (no es un descifrador autorizado).
+The passwords do not match.	Las contraseñas no coinciden.
 Those account flags are not allowed.	Esas opciones de cuenta no están permitidas.
+Ticket	Ticket
+Title	Puesto
 Too many results; narrow the search.	Demasiados resultados; acota la búsqueda.
 Trademarks	Marcas
 Type a valid computer name (up to 15 letters, digits or '-').	Escribe un nombre de equipo válido (hasta 15 letras, dígitos o '-').
@@ -167,6 +214,7 @@ Use LDAPS (certificate)	Usar LDAPS (certificado)
 Used at the next start: the login window proposes it.	Se usa en el próximo inicio: la ventana de conexión lo propone.
 Users	Usuarios
 Users OU	OU de usuarios
+Validate	Validar
 Version {0}	Versión {0}
 Version {0}  ·  {1}	Versión {0}  ·  {1}
 Warn before expiry (days)	Avisar antes de caducar (días)
@@ -176,12 +224,16 @@ Windows LAPS (encrypted)	Windows LAPS (cifrado)
 With an IP address Windows usually authenticates with NTLM instead of Kerberos; the connection is still signed and sealed.	Con una IP, Windows suele autenticar con NTLM en lugar de Kerberos; la conexión sigue firmada y sellada.
 With LDAPS and an IP address, the certificate of the DC must include that IP.	Con LDAPS y una IP, el certificado del DC debe incluir esa IP.
 Your account does not have permission for this.	Tu cuenta no tiene permiso para esto.
+{0} created. Record: {1}	{0} creado. Registro: {1}
 {0} days ago	hace {0} días
+{0} found.	{0} encontrado.
+{0} groups	{0} grupos
 {0} not found.	{0} no encontrado.
 {0} objects	{0} objetos
 {0} objects read from {1}.	{0} objetos leídos de {1}.
 {0} of {1} objects	{0} de {1} objetos
 {0} of {1} rows	{0} de {1} filas
+{0} offboarded. Record: {1}	{0} dado de baja. Registro: {1}
 {0} OUs.	{0} OUs.
 {0} rows	{0} filas
 {0} users, {1} computers ({2} more left out by the excluded OUs)	{0} usuarios, {1} equipos ({2} más omitidos por las OUs excluidas)

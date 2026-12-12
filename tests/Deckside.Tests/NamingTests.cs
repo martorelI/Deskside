@@ -35,11 +35,22 @@ public class SequenceTests
     [Theory]
     [InlineData("U00001")]
     [InlineData("U{seq:5}{seq:2}")]
-    [InlineData("U1{seq:3}")]
-    [InlineData("U{seq:3}9")]
     [InlineData("U{seq:0}")]
     [InlineData("U{seq:11}")]
     public void Invalid_patterns(string pattern) => Assert.False(SequencePattern.TryParse(pattern, out _));
+
+    [Fact]
+    public void Prefix_ending_in_digits_matches_only_the_exact_length()
+    {
+        var p = SequencePattern.Parse("A0B81{seq:3}");
+        Assert.True(p.TryMatch("a0b81007", out var n));
+        Assert.Equal(7, n);
+        Assert.False(p.TryMatch("A0B8107", out _));   // 2 digits
+        Assert.False(p.TryMatch("A0B810077", out _)); // 4 digits
+        Assert.False(p.TryMatch("A0B89007", out _));  // other prefix
+        var next = Sequential.Next(p, 1, [new ExistingName("A0B81041", "x"), new ExistingName("A0B89120", "y")]);
+        Assert.Equal("A0B81042", next.Name);
+    }
 }
 
 public class NormalizerTests

@@ -49,6 +49,12 @@ public interface IDirectory : IDisposable
 
     /// <summary>Sets <c>unicodePwd</c>. Only over an encrypted connection; the value is never logged.</summary>
     void SetPassword(string dn, string password);
+
+    /// <summary>Whether the object has the "protect from accidental deletion" ACE.</summary>
+    bool IsProtectedFromDeletion(string dn);
+
+    /// <summary>Adds or removes only that ACE (see <c>DeletionProtection</c>); no other permission is touched.</summary>
+    void SetProtectedFromDeletion(string dn, bool protect);
 }
 
 /// <summary>What the operator sees about the connection (top bar and records).</summary>
