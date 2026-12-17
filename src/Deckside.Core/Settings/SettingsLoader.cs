@@ -197,6 +197,8 @@ public static class SettingsLoader
             Port = (int)r.Int64("Port", d.Port, 0, 65535),
             RestartDelaySeconds = (int)r.Int64("RestartDelaySeconds", d.RestartDelaySeconds, 0, Remote.RemoteScripts.MaxDelaySeconds),
             RestartMessage = r.String("RestartMessage", d.RestartMessage, v => v.Length <= Remote.RemoteScripts.MaxMessageLength),
+            CustomCommands = ReadSection<List<Remote.CustomRemoteCommand>>(r, "CustomCommands", [], Remote.CustomRemoteCommand.Validate),
+            AllowFreeCommand = r.Bool("AllowFreeCommand", d.AllowFreeCommand),
         };
         r.ReportUnknown();
         return result;
@@ -510,6 +512,9 @@ public static class SettingsWriter
             w.WriteNumber("Port", s.Remote.Port);
             w.WriteNumber("RestartDelaySeconds", s.Remote.RestartDelaySeconds);
             w.WriteString("RestartMessage", s.Remote.RestartMessage);
+            w.WriteBoolean("AllowFreeCommand", s.Remote.AllowFreeCommand);
+            w.WritePropertyName("CustomCommands");
+            JsonSerializer.Serialize(w, s.Remote.CustomCommands, SettingsLoader.ProcedureJson);
             w.WriteEndObject();
 
             WriteList(w, "DefaultComputerGroups", s.DefaultComputerGroups);

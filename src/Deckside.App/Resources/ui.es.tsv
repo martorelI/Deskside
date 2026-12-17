@@ -1,6 +1,8 @@
 # Spanish texts of the window: English<TAB>Spanish (with accents).
 "{0}" on {1} computers. Signed-in users see the message and the computer restarts after {2} seconds; unsaved work can be lost. It can be cancelled with "Cancel a scheduled restart" before the time runs out.	"{0}" en {1} equipos. Los usuarios con sesión ven el mensaje y el equipo se reinicia después de {2} segundos; el trabajo sin guardar se puede perder. Se puede cancelar con "Cancelar un reinicio programado" antes de que se acabe el tiempo.
+(custom command of the settings)	(comando personalizado de los ajustes)
 0 = default (389 / 636)	0 = predeterminado (389 / 636)
+0 = default (5985 / 5986)	0 = predeterminado (5985 / 5986)
 A computer has a name that is not a valid DNS name.	Un equipo tiene un nombre que no es un nombre DNS válido.
 A form field is written by its Key; $name is a value computed above ($sam, $domain, $mail...). In fallbacks, $n counts 2, 3... In offboarding, attr("title") is the current value and ticket, reason, operator are the typed data.	Un campo del formulario se escribe con su Key; $nombre es un valor calculado más arriba ($sam, $domain, $mail...). En las alternativas, $n cuenta 2, 3... En bajas, attr("title") es el valor actual y ticket, reason, operator son los datos capturados.
 A password is generated and shown only once, after creating the account.	Se genera una contraseña y se muestra una sola vez, después de crear la cuenta.
@@ -13,6 +15,7 @@ Account	Cuenta
 Account (pre-Windows 2000)	Cuenta (anterior a Windows 2000)
 Account pattern	Patrón de cuenta
 Add	Agregar
+Add an example	Agregar un ejemplo
 Add by DN	Agregar por DN
 All	Todos
 already expired	ya caducó
@@ -29,6 +32,7 @@ Check the master OU	Verificar la OU maestra
 Check the OUs to leave out, with everything below them. Base: {0}	Marca las OUs que quieres dejar fuera, con todo lo que tienen debajo. Base: {0}
 Check the preview and press "Disable and move".	Revisa la vista previa y presiona "Deshabilitar y mover".
 Checking the master OU...	Verificando la OU maestra...
+Checking the PowerShell syntax...	Revisando la sintaxis de PowerShell...
 Choose an OU inside the master OU, load its computers and tick the ones to work on.	Elige una OU dentro de la OU maestra, carga sus equipos y marca con cuáles trabajar.
 Choose an OU. Base: {0}	Elige una OU. Base: {0}
 Choose OU...	Elegir OU...
@@ -37,8 +41,10 @@ Click a tile to see its table.	Haz clic en un recuadro para ver su tabla.
 Close	Cerrar
 Coming in a next phase	Llega en una próxima fase
 Command	Comando
+Command:	Comando:
 Computer	Equipo
 Computers	Equipos
+Computers at a time	Equipos a la vez
 Computers OU	OU de equipos
 Confirm the password	Confirma la contraseña
 Connect	Conectar
@@ -52,7 +58,10 @@ Could not save the settings: {0}	No se pudieron guardar los ajustes: {0}
 Create	Crear
 Create the account {0} ({1}) in {2}?	¿Crear la cuenta {0} ({1}) en {2}?
 Credentials are never saved. The naming rules of users and computers will be configured here too.	Las credenciales nunca se guardan. Aquí también se configurarán las reglas para formar los nombres de usuarios y equipos.
+Custom commands	Comandos personalizados
 Data of the new user	Datos del usuario nuevo
+Deckside cannot validate what a free command does: it only checks that the PowerShell is well written. It runs with administrator rights on every selected computer, exactly as typed.	Deckside no puede validar lo que hace un comando libre: solo revisa que el PowerShell esté bien escrito. Se ejecuta con permisos de administrador en cada equipo seleccionado, tal como lo escribiste.
+Deckside cannot validate what this command does. It only checked that the PowerShell is well written; what it changes, deletes or stops is your responsibility. It runs with administrator rights on every computer of the list, exactly as typed, and it is recorded.	Deckside no puede validar lo que hace este comando. Solo revisó que el PowerShell esté bien escrito; lo que cambie, borre o detenga es tu responsabilidad. Se ejecuta con permisos de administrador en cada equipo de la lista, tal como lo escribiste, y queda registrado.
 Deckside never changes that attribute.	Deckside nunca modifica ese atributo.
 Delay (seconds)	Retraso (segundos)
 Description	Descripción
@@ -73,6 +82,7 @@ Error	Error
 Every change will be previewed, confirmed and recorded, and only inside the master OU.	Cada cambio se previsualizará, se confirmará y quedará registrado, y solo dentro de la OU maestra.
 Exactly what will be written. Nothing is changed until you press "Create".	Exactamente lo que se escribirá. No se cambia nada hasta que presiones "Crear".
 Exactly what will change. Nothing is changed until you confirm.	Exactamente lo que cambiará. No se cambia nada hasta que confirmes.
+Example: return an object to get columns, or text for the Output column	Ejemplo: devuelve un objeto para obtener columnas, o texto para la columna Output
 Excluded OUs	OUs excluidas
 Exit	Salir
 Expires	Caduca
@@ -85,6 +95,8 @@ Filter...	Filtrar...
 Find the account	Buscar la cuenta
 Findings	Hallazgos
 Finished with problems ({0}). See the log and the record: {1}	Terminó con problemas ({0}). Revisa la bitácora y el registro: {1}
+Free command...	Comando libre...
+Free command: {0} computers	Comando libre: {0} equipos
 Functions:	Funciones:
 General	General
 Generated	Generado
@@ -135,9 +147,11 @@ No LAPS password: the computer does not use LAPS, or your account may not read i
 No report yet	Todavía no hay reporte
 none	ninguno
 None	Ninguno
+Not validated	Sin validar
 Nothing is ever created, changed or moved outside the master OU, including group memberships. The other OUs must be inside it.	Nunca se crea, modifica ni mueve nada fuera de la OU maestra, incluida la membresía de grupos. Las demás OUs deben estar dentro de ella.
 Offboarding	Bajas
 Offboarding {0}...	Dando de baja {0}...
+Offer the free command (typed at the moment, not validated)	Ofrecer el comando libre (escrito en el momento, sin validar)
 Old machine password (days)	Contraseña de equipo vieja (días)
 Only enabled	Solo habilitados
 Open folder	Abrir carpeta
@@ -184,6 +198,8 @@ Report	Reporte
 Report ready: {0} users and {1} computers read, {2} findings, {3} objects excluded.	Reporte listo: {0} usuarios y {1} equipos leídos, {2} hallazgos, {3} objetos excluidos.
 Reports	Reportes
 Reports only read, so the base OU may be any OU (empty = the master OU). Objects inside an excluded OU are left out, with everything below it.	Los reportes solo leen, así que la OU base puede ser cualquier OU (vacío = la OU maestra). Los objetos dentro de una OU excluida se omiten, con todo lo que hay debajo.
+Restart delay (seconds)	Retraso del reinicio (segundos)
+Restart message	Mensaje del reinicio
 Restore defaults	Restaurar predeterminados
 Result	Resultado
 Results	Resultados
@@ -218,6 +234,8 @@ That is not a valid DN.	Eso no es un DN válido.
 The account or the password is not correct.	La cuenta o la contraseña no son correctas.
 The connection is always encrypted: LDAPS, or signing and sealing on port 389.	La conexión siempre va cifrada: LDAPS, o firma y sellado en el puerto 389.
 The connection is not encrypted, so it was refused.	La conexión no está cifrada, por eso se rechazó.
+The custom commands are not valid JSON; nothing was saved.	Los comandos personalizados no son JSON válido; no se guardó nada.
+The custom commands are valid.	Los comandos personalizados son válidos.
 The data changed: preview again.	Los datos cambiaron: vuelve a previsualizar.
 The data folders (records, reports, exports) contain personal data. Protecting them is the responsibility of the operator. Passwords (initial and LAPS) are never written to disk.	Las carpetas de datos (registros, reportes, exportaciones) contienen datos personales. Protegerlas es responsabilidad del operador. Las contraseñas (iniciales y de LAPS) nunca se escriben en disco.
 The fields and the way each attribute is built come from the new-user procedure in Settings.	Los campos y la forma de armar cada atributo vienen del procedimiento de alta de Ajustes.
@@ -233,15 +251,18 @@ The OU is not configured (or it is outside the master OU).	La OU no está config
 The password does not meet the rules: {0}	La contraseña no cumple las reglas: {0}
 The password is encrypted and your Windows session cannot decrypt it (it is not an authorized decryptor).	La contraseña está cifrada y tu sesión de Windows no puede descifrarla (no es un descifrador autorizado).
 The passwords do not match.	Las contraseñas no coinciden.
+The PowerShell is not well written, nothing was sent:	El PowerShell no está bien escrito, no se envió nada:
 The preview has errors.	La vista previa tiene errores.
 The remote command could not be run (PowerShell).	No se pudo ejecutar el comando remoto (PowerShell).
 Those account flags are not allowed.	Esas opciones de cuenta no están permitidas.
 Ticket	Ticket
+Time limit (seconds)	Tiempo límite (segundos)
 Title	Puesto
 Too many results; narrow the search.	Demasiados resultados; acota la búsqueda.
 Trademarks	Marcas
 Type a valid computer name (up to 15 letters, digits or '-').	Escribe un nombre de equipo válido (hasta 15 letras, dígitos o '-').
 Type the account and the password.	Escribe la cuenta y la contraseña.
+Type the command first.	Primero escribe el comando.
 Type the IP address or the name of a domain controller.	Escribe la IP o el nombre de un controlador de dominio.
 Unsupported OS	SO sin soporte
 Unsupported OS: texts separated by ';' that are looked for in the operating system name, e.g. Windows 7; Server 2012.	SO sin soporte: textos separados por ';' que se buscan en el nombre del sistema operativo, p. ej. Windows 7; Server 2012.
@@ -256,6 +277,8 @@ Warn before expiry (days)	Avisar antes de caducar (días)
 Warnings	Avisos
 Windows LAPS	Windows LAPS
 Windows LAPS (encrypted)	Windows LAPS (cifrado)
+WinRM over HTTPS	WinRM por HTTPS
+WinRM. Custom commands appear next to the built-in ones; the kind (Read, Change, Disruptive) decides the confirmation.	WinRM. Los comandos personalizados aparecen junto a los integrados; el tipo (Read, Change, Disruptive) decide la confirmación.
 With an IP address Windows usually authenticates with NTLM instead of Kerberos; the connection is still signed and sealed.	Con una IP, Windows suele autenticar con NTLM en lugar de Kerberos; la conexión sigue firmada y sellada.
 With LDAPS and an IP address, the certificate of the DC must include that IP.	Con LDAPS y una IP, el certificado del DC debe incluir esa IP.
 Your account does not have permission for this.	Tu cuenta no tiene permiso para esto.

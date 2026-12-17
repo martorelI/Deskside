@@ -2,6 +2,7 @@
 "Disabled since" is the last change of userAccountControl (replication metadata) or, if it could not be read, whenChanged.	"Deshabilitado desde" es el ultimo cambio de userAccountControl (metadatos de replicacion) o, si no se pudo leer, whenChanged.
 (cleared)	(vaciado)
 (none)	(ninguna)
+A PowerShell command typed now. Deckside only checks that it is well written; it cannot know what it does.	Un comando de PowerShell escrito en el momento. Deckside solo revisa que este bien escrito; no puede saber que hace.
 Account	Cuenta
 Account created disabled: {0}	Cuenta creada deshabilitada: {0}
 Account disabled.	Cuenta deshabilitada.
@@ -60,6 +61,8 @@ Expired or expiring accounts	Cuentas caducadas o por caducar
 Expires on	Caduca el
 Expiry from msDS-UserPasswordExpiryTimeComputed (it honors fine-grained password policies). Includes disabled users.	Caducidad segun msDS-UserPasswordExpiryTimeComputed (respeta las directivas de contrasena especificas). Incluye usuarios deshabilitados.
 failed: {0}	fallo: {0}
+Free command	Comando libre
+Free command typed by the operator: Deckside could not validate what it does. The script is saved in script.ps1.	Comando libre escrito por el operador: Deckside no pudo validar que hace. El script queda guardado en script.ps1.
 Free disk space	Espacio libre en disco
 Free space of every fixed disk, in GB and percent.	Espacio libre de cada disco fijo, en GB y en porcentaje.
 Generated	Generado

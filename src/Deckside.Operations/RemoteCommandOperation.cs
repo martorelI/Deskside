@@ -25,7 +25,16 @@ public sealed class PowerShellRunner : IRemoteRunner
 {
     public static string Executable => Path.Combine(Environment.SystemDirectory, "WindowsPowerShell", "v1.0", "powershell.exe");
 
-    public string Run(string payload, CancellationToken cancellation)
+    public string Run(string payload, CancellationToken cancellation) => Run(RemoteScripts.EncodedBootstrap, payload, cancellation);
+
+    /// <summary>
+    /// Checks the PowerShell syntax of <paramref name="script"/> on this computer, without running it.
+    /// Returns the errors (empty = well written).
+    /// </summary>
+    public static IReadOnlyList<string> CheckSyntax(string script) =>
+        PowerShellSyntax.ParseErrors(Run(PowerShellSyntax.EncodedChecker, script, CancellationToken.None));
+
+    private static string Run(string encodedCommand, string input, CancellationToken cancellation)
     {
         var info = new ProcessStartInfo(Executable)
         {
@@ -37,7 +46,7 @@ public sealed class PowerShellRunner : IRemoteRunner
             StandardOutputEncoding = Encoding.UTF8,
             StandardErrorEncoding = Encoding.UTF8,
         };
-        foreach (var arg in new[] { "-NoLogo", "-NoProfile", "-NonInteractive", "-EncodedCommand", RemoteScripts.EncodedBootstrap })
+        foreach (var arg in new[] { "-NoLogo", "-NoProfile", "-NonInteractive", "-EncodedCommand", encodedCommand })
         {
             info.ArgumentList.Add(arg);
         }
@@ -55,7 +64,7 @@ public sealed class PowerShellRunner : IRemoteRunner
         });
         var output = process.StandardOutput.ReadToEndAsync(CancellationToken.None);
         var errors = process.StandardError.ReadToEndAsync(CancellationToken.None);
-        process.StandardInput.Write(payload);
+        process.StandardInput.Write(input);
         process.StandardInput.Close();
         process.WaitForExit();
         cancellation.ThrowIfCancellationRequested();
@@ -126,6 +135,10 @@ public static class RemoteCommandOperation
         var log = new StringBuilder();
         void Log(string line) => log.Append(clock.UtcNow.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture)).Append(' ').Append(masker.Apply(line)).Append(Environment.NewLine);
         Log(t.T("Command: {0} ({1})", command.Code, t.T(command.Title)));
+        if (command.Code == RemoteCommands.FreeCode)
+        {
+            Log(t.T("Free command typed by the operator: Deckside could not validate what it does. The script is saved in script.ps1."));
+        }
         Log(t.T("Operator: {0}", @operator));
         Log(t.T("Credential: {0}", string.IsNullOrEmpty(user) ? t.T("Windows session") : user));
         Log(t.T("OU: {0}", ou));

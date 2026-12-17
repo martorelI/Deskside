@@ -37,6 +37,15 @@ internal sealed class SettingsPage : Page
     private readonly TextBox creationJson = ProcedureEditor();
     private readonly TextBox offboardingJson = ProcedureEditor();
     private readonly Label procedureProblems = Make.Note("", Theme.Danger);
+    private readonly NumericUpDown throttle = Make.Number(32, 1, 256);
+    private readonly NumericUpDown remoteTimeout = Make.Number(120, 10, 3600);
+    private readonly CheckBox remoteSsl = Make.Check(S("WinRM over HTTPS"));
+    private readonly NumericUpDown remotePort = Make.Number(0, 0, 65535);
+    private readonly NumericUpDown restartDelay = Make.Number(300, 0, Deckside.Core.Remote.RemoteScripts.MaxDelaySeconds);
+    private readonly TextBox restartMessage = Make.Input(width: 560);
+    private readonly CheckBox allowFree = Make.Check(S("Offer the free command (typed at the moment, not validated)"));
+    private readonly TextBox customJson = ProcedureEditor();
+    private readonly Label customProblems = Make.Note("", Theme.Danger);
     private readonly Banner banner = new();
     private readonly Label warnings = Make.Note("", Theme.WarningColor);
     private readonly Card warningsCard = new(S("Warnings"));
@@ -92,6 +101,21 @@ internal sealed class SettingsPage : Page
         help.MaximumSize = new Size(900, 0);
         procedures.Add(help);
 
+        var remote = list.Add(new Card(S("Remote commands"), S("WinRM. Custom commands appear next to the built-in ones; the kind (Read, Change, Disruptive) decides the confirmation.")));
+        var remoteFields = new Fields();
+        remoteFields.Add(S("Computers at a time"), throttle);
+        remoteFields.Add(S("Time limit (seconds)"), remoteTimeout);
+        remoteFields.Add("", remoteSsl);
+        remoteFields.Add(S("Port"), Make.Row(remotePort, Make.Note(S("0 = default (5985 / 5986)"))));
+        remoteFields.Add(S("Restart delay (seconds)"), restartDelay);
+        remoteFields.Add(S("Restart message"), restartMessage);
+        remoteFields.Add("", allowFree);
+        remote.Add(remoteFields);
+        remote.Add(Make.Label(S("Custom commands"), Theme.BodyBold));
+        remote.Add(customJson);
+        remote.Add(Make.Row(Make.Secondary(S("Validate"), async (_, _) => await ValidateCustomAsync()), Make.Secondary(S("Add an example"), (_, _) => AddCustomExample())));
+        remote.Add(customProblems);
+
         var connection = list.Add(new Card(S("Connection"), S("Used at the next start: the login window proposes it.")));
         var connectionFields = new Fields();
         connectionFields.Add(S("Server (IP or name)"), server);
@@ -135,6 +159,15 @@ internal sealed class SettingsPage : Page
         disabledOu.Text = s.DisabledOU;
         subOus.Checked = s.IncludeSubOUs;
         ticket.Checked = s.RequireTicket;
+        throttle.Value = Math.Clamp(s.Remote.ThrottleLimit, 1, 256);
+        remoteTimeout.Value = Math.Clamp(s.Remote.TimeoutSeconds, 10, 3600);
+        remoteSsl.Checked = s.Remote.UseSsl;
+        remotePort.Value = Math.Clamp(s.Remote.Port, 0, 65535);
+        restartDelay.Value = Math.Clamp(s.Remote.RestartDelaySeconds, 0, Deckside.Core.Remote.RemoteScripts.MaxDelaySeconds);
+        restartMessage.Text = s.Remote.RestartMessage;
+        allowFree.Checked = s.Remote.AllowFreeCommand;
+        customJson.Text = ToJson(s.Remote.CustomCommands);
+        customProblems.Text = "";
         creationJson.Text = ToJson(s.UserCreation);
         offboardingJson.Text = ToJson(s.Offboarding);
         procedureProblems.Text = "";
@@ -205,6 +238,42 @@ internal sealed class SettingsPage : Page
         return creation is not null && offboarding is not null;
     }
 
+    /// <summary>Structure of the list, then the PowerShell syntax of every script (checked on this computer, not run).</summary>
+    private async Task ValidateCustomAsync()
+    {
+        var problems = new List<string>();
+        var commands = FromJson<List<Deckside.Core.Remote.CustomRemoteCommand>>(customJson.Text, problems, S("Custom commands"));
+        if (commands is not null)
+        {
+            problems.AddRange(Deckside.Core.Remote.CustomRemoteCommand.Validate(commands));
+            var scripts = commands.Where(c => c.Script.Trim().Length > 0).ToList();
+            var syntax = await Shell.RunAsync(S("Checking the PowerShell syntax..."), _ =>
+                scripts.SelectMany(c => Deckside.Operations.PowerShellRunner.CheckSyntax(c.Script).Select(e => c.Name + ": " + e)).ToList());
+            if (syntax is not null)
+            {
+                problems.AddRange(syntax);
+            }
+        }
+
+        customProblems.ForeColor = problems.Count == 0 ? Theme.Success : Theme.Danger;
+        customProblems.Text = problems.Count == 0 ? "✓  " + S("The custom commands are valid.") : string.Join(Environment.NewLine, problems.Select(p => "•  " + p));
+    }
+
+    private void AddCustomExample()
+    {
+        var problems = new List<string>();
+        var commands = FromJson<List<Deckside.Core.Remote.CustomRemoteCommand>>(customJson.Text, problems, S("Custom commands")) ?? [];
+        commands.Add(new Deckside.Core.Remote.CustomRemoteCommand
+        {
+            Name = "Example: Chrome version",
+            Description = "Version of Google Chrome installed on the computer.",
+            Kind = Deckside.Core.Remote.RemoteCommandKind.Read,
+            Script = "$p = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'" + Environment.NewLine +
+                     "[pscustomobject]@{ Chrome = $(if (Test-Path $p) { (Get-Item $p).VersionInfo.ProductVersion } else { '-' }) }",
+        });
+        customJson.Text = ToJson(commands);
+    }
+
     private void RestoreProcedures()
     {
         if (!Dialogs.Ask(FindForm(), S("Replace both procedures with the defaults? Your changes are lost when you save.")))
@@ -273,6 +342,15 @@ internal sealed class SettingsPage : Page
             return;
         }
 
+        var customErrors = new List<string>();
+        var custom = FromJson<List<Deckside.Core.Remote.CustomRemoteCommand>>(customJson.Text, customErrors, S("Custom commands"));
+        if (custom is null)
+        {
+            customProblems.Text = string.Join(Environment.NewLine, customErrors);
+            banner.Show("⚠  " + S("The custom commands are not valid JSON; nothing was saved."), Theme.Danger, Theme.DangerSoft);
+            return;
+        }
+
         var updated = App.Settings with
         {
             Language = language.SelectedIndex == 1 ? "es" : "en",
@@ -287,6 +365,17 @@ internal sealed class SettingsPage : Page
             IncludeSubOUs = subOus.Checked,
             RequireTicket = ticket.Checked,
             UserCreation = creation!,
+            Remote = App.Settings.Remote with
+            {
+                ThrottleLimit = (int)throttle.Value,
+                TimeoutSeconds = (int)remoteTimeout.Value,
+                UseSsl = remoteSsl.Checked,
+                Port = (int)remotePort.Value,
+                RestartDelaySeconds = (int)restartDelay.Value,
+                RestartMessage = restartMessage.Text.Trim(),
+                AllowFreeCommand = allowFree.Checked,
+                CustomCommands = custom,
+            },
             Offboarding = offboarding!,
             Report = App.Settings.Report with
             {

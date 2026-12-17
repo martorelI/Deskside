@@ -26,6 +26,13 @@ internal sealed class RemotePage : Page
     private readonly NumericUpDown delay = Make.Number(300, 0, RemoteScripts.MaxDelaySeconds);
     private readonly TextBox message = Make.Input(width: 520);
     private readonly Fields parameters = new(150);
+    private readonly TextBox freeScript = new()
+    {
+        Multiline = true, ScrollBars = ScrollBars.Both, WordWrap = false, AcceptsReturn = true, AcceptsTab = true, Font = Theme.Mono, Height = 170,
+        BorderStyle = BorderStyle.FixedSingle, Margin = new Padding(0, 4, 0, 4), Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Top,
+    };
+    private readonly Label freeWarning = Make.Note("", Theme.Danger);
+    private List<RemoteCommand?> options = [];
     private readonly DataGridView results = Make.Grid();
     private readonly Card resultsCard = new(S("Results"));
     private readonly Button selectPending;
@@ -97,11 +104,18 @@ internal sealed class RemotePage : Page
 
         // ---- command ----
         var cmd = list.Add(new Card(S("Command")));
-        command = Make.Combo(RemoteCommands.All.Select(c => Tr.T(c.Title)), 0, 420);
+        command = Make.Combo([], 0, 420);
         command.SelectedIndexChanged += (_, _) => CommandChanged();
         cmd.Add(Make.Row(command, kind));
         kind.Margin = new Padding(12, 6, 0, 0);
         cmd.Add(description);
+        freeWarning.Text = S("Deckside cannot validate what a free command does: it only checks that the PowerShell is well written. It runs with administrator rights on every selected computer, exactly as typed.");
+        freeWarning.Font = Theme.BodyBold;
+        freeWarning.MaximumSize = new Size(900, 0);
+        freeScript.Text = "# " + S("Example: return an object to get columns, or text for the Output column") + Environment.NewLine +
+                          "[pscustomobject]@{ Version = (Get-Item 'C:\\Windows\\System32\\ntoskrnl.exe').VersionInfo.ProductVersion }";
+        cmd.Add(freeWarning);
+        cmd.Add(freeScript);
         parameters.Add(S("Delay (seconds)"), delay);
         parameters.Add(S("Message for the user"), message);
         cmd.Add(parameters);
@@ -128,12 +142,31 @@ internal sealed class RemotePage : Page
 
         openRecord = Action(Make.Secondary(S("Open record"), (_, _) => Open(lastRecord)));
         run = Action(Make.Primary(S("Run on the selected computers"), async (_, _) => await RunAsync()));
-        CommandChanged();
+        LoadOptions();
         UpdateButtons();
+    }
+
+    /// <summary>Built-in commands, then the custom ones of the settings, then the free command (if allowed).</summary>
+    private void LoadOptions()
+    {
+        var previous = command.SelectedIndex >= 0 && command.SelectedIndex < options.Count ? options[command.SelectedIndex]?.Code ?? RemoteCommands.FreeCode : "";
+        var remote = App.Settings.Remote;
+        options = [.. RemoteCommands.All, .. remote.CustomCommands.Select(c => c.ToCommand())];
+        if (remote.AllowFreeCommand)
+        {
+            options.Add(null);
+        }
+
+        command.Items.Clear();
+        command.Items.AddRange([.. options.Select(o => o is null ? S("Free command...") : o.Code.StartsWith("CUSTOM:", StringComparison.Ordinal) ? "★ " + o.Title : Tr.T(o.Title))]);
+        var index = options.FindIndex(o => (o?.Code ?? RemoteCommands.FreeCode) == previous);
+        command.SelectedIndex = index >= 0 ? index : 0;
+        CommandChanged();
     }
 
     public override void Activated()
     {
+        LoadOptions();
         if (ou.Text.Length == 0)
         {
             ou.Text = App.Settings.ComputersOU.Length > 0 ? App.Settings.ComputersOU : App.Settings.MasterOU;
@@ -155,7 +188,9 @@ internal sealed class RemotePage : Page
         UpdateCount();
     }
 
-    private RemoteCommand Selected => RemoteCommands.All[Math.Max(0, command.SelectedIndex)];
+    private bool IsFree => command.SelectedIndex >= 0 && command.SelectedIndex < options.Count && options[command.SelectedIndex] is null;
+
+    private RemoteCommand Selected => IsFree ? RemoteCommands.Free(freeScript.Text) : options[Math.Max(0, command.SelectedIndex)]!;
 
     private static Panel Framed(Control grid, int height)
     {
@@ -166,15 +201,23 @@ internal sealed class RemotePage : Page
 
     private void CommandChanged()
     {
+        if (options.Count == 0)
+        {
+            return;
+        }
+
         var c = Selected;
-        description.Text = Tr.T(c.Description);
-        (kind.Text, kind.ForeColor) = c.Kind switch
+        description.Text = c.Code.StartsWith("CUSTOM:", StringComparison.Ordinal)
+            ? (c.Description.Length > 0 ? c.Description + "  " : "") + S("(custom command of the settings)")
+            : Tr.T(c.Description);
+        (kind.Text, kind.ForeColor) = IsFree ? (S("Not validated"), Theme.Danger) : c.Kind switch
         {
             RemoteCommandKind.Read => (S("Read only"), Theme.Success),
             RemoteCommandKind.Change => (S("Changes the computers"), Theme.WarningColor),
             _ => (S("Interrupts the users"), Theme.Danger),
         };
-        parameters.Visible = c.UsesDelay || c.UsesMessage;
+        freeScript.Visible = freeWarning.Visible = IsFree;
+        parameters.Visible = !IsFree && (c.UsesDelay || c.UsesMessage);
     }
 
     private void ChooseOu()
@@ -263,7 +306,35 @@ internal sealed class RemotePage : Page
 
         var title = Tr.T(c.Title);
         var names = string.Join(Environment.NewLine, selected.Select(t => "  " + t.Host));
-        var confirmed = c.Kind switch
+        if (IsFree && c.Script.Trim().Length == 0)
+        {
+            banner.Show("⚠  " + S("Type the command first."), Theme.Danger, Theme.DangerSoft);
+            return;
+        }
+
+        // Custom and free commands: the PowerShell must at least be well written (checked here, not run).
+        if (IsFree || c.Code.StartsWith("CUSTOM:", StringComparison.Ordinal))
+        {
+            var script = c.Script;
+            var syntax = await Shell.RunAsync(S("Checking the PowerShell syntax..."), _ => PowerShellRunner.CheckSyntax(script));
+            if (syntax is null || IsDisposed)
+            {
+                return;
+            }
+
+            if (syntax.Count > 0)
+            {
+                banner.Show("⚠  " + S("The PowerShell is not well written, nothing was sent:") + " " + string.Join("   ", syntax.Take(3)), Theme.Danger, Theme.DangerSoft);
+                return;
+            }
+        }
+
+        var confirmed = IsFree
+            ? Dialogs.Warn(FindForm(),
+                S("Deckside cannot validate what this command does. It only checked that the PowerShell is well written; what it changes, deletes or stops is your responsibility. It runs with administrator rights on every computer of the list, exactly as typed, and it is recorded.") +
+                Environment.NewLine + Environment.NewLine + S("Command:") + Environment.NewLine + c.Script + Environment.NewLine + Environment.NewLine + names,
+                F("Free command: {0} computers", selected.Count))
+            : c.Kind switch
         {
             RemoteCommandKind.Read => true,
             RemoteCommandKind.Change => Dialogs.Ask(FindForm(), F("Run \"{0}\" on {1} computers?", title, selected.Count) + Environment.NewLine + Environment.NewLine + names),

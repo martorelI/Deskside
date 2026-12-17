@@ -23,7 +23,7 @@ public partial class CoreTextsTests
     /// <summary>T("...") literals plus the texts of the remote command catalog (translated with t.T(command.Title)).</summary>
     private static HashSet<string> UsedTexts() =>
         [.. CoreSources().SelectMany(f => TCall().Matches(File.ReadAllText(f)).Select(m => Regex.Unescape(m.Groups[1].Value)))
-            .Concat(Deckside.Core.Remote.RemoteCommands.All.SelectMany(c => new[] { c.Title, c.Description }))];
+            .Concat(Deckside.Core.Remote.RemoteCommands.All.Append(Deckside.Core.Remote.RemoteCommands.Free("")).SelectMany(c => new[] { c.Title, c.Description }))];
 
     [Fact]
     public void Every_text_has_a_spanish_translation()

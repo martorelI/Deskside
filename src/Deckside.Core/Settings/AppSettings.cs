@@ -196,4 +196,10 @@ public sealed record RemoteSettings
     public int RestartDelaySeconds { get; init; } = 300;
 
     public string RestartMessage { get; init; } = "This computer will restart for maintenance. Please save your work.";
+
+    /// <summary>Commands written once by an administrator and offered next to the built-in ones.</summary>
+    public IReadOnlyList<Remote.CustomRemoteCommand> CustomCommands { get; init; } = [];
+
+    /// <summary>Offer the free command (typed at the moment). It can be turned off.</summary>
+    public bool AllowFreeCommand { get; init; } = true;
 }

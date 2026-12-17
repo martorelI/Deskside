@@ -135,6 +135,104 @@ public static class RemoteCommands
     ];
 
     public static RemoteCommand? Find(string code) => All.FirstOrDefault(c => string.Equals(c.Code, code, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>Code of the free command typed at the moment (always treated as disruptive).</summary>
+    public const string FreeCode = "FREE";
+
+    /// <summary>The command typed by the operator. Deckside cannot know what it does, so it always gets the strongest confirmation.</summary>
+    public static RemoteCommand Free(string script) =>
+        new(FreeCode, "Free command", "A PowerShell command typed now. Deckside only checks that it is well written; it cannot know what it does.", RemoteCommandKind.Disruptive, script);
+}
+
+/// <summary>A command defined in the settings (section Remote, CustomCommands), reviewed once and reused.</summary>
+public sealed record CustomRemoteCommand
+{
+    public string Name { get; init; } = "";
+
+    public string Description { get; init; } = "";
+
+    /// <summary>Decides the confirmation, as for the built-in commands. Declared by whoever writes the command.</summary>
+    public RemoteCommandKind Kind { get; init; } = RemoteCommandKind.Change;
+
+    /// <summary>PowerShell run on each computer. Return an object ([pscustomobject]@{...}) to get columns; text goes to "Output".</summary>
+    public string Script { get; init; } = "";
+
+    public const int MaxScriptLength = 20000;
+
+    public RemoteCommand ToCommand() => new("CUSTOM:" + Name, Name, Description, Kind, Script);
+
+    /// <summary>Problems of the list (structure only; the PowerShell syntax is checked on Windows by the window).</summary>
+    public static IReadOnlyList<string> Validate(IReadOnlyList<CustomRemoteCommand> commands)
+    {
+        var problems = new List<string>();
+        var names = new HashSet<string>(RemoteCommands.All.Select(c => c.Title), StringComparer.OrdinalIgnoreCase);
+        foreach (var c in commands)
+        {
+            var label = "Command '" + c.Name + "': ";
+            if (c.Name.Trim().Length == 0)
+            {
+                problems.Add("A custom command has no name.");
+                continue;
+            }
+
+            if (!names.Add(c.Name.Trim()))
+            {
+                problems.Add(label + "the name is repeated (or is the name of a built-in command).");
+            }
+
+            if (c.Script.Trim().Length == 0)
+            {
+                problems.Add(label + "the script is empty.");
+            }
+            else if (c.Script.Length > MaxScriptLength)
+            {
+                problems.Add(label + "the script is longer than 20000 characters.");
+            }
+
+            if (!Enum.IsDefined(c.Kind))
+            {
+                problems.Add(label + "invalid kind.");
+            }
+        }
+
+        return problems;
+    }
+}
+
+/// <summary>
+/// The PowerShell syntax check run on the operator's computer (powershell.exe, with the official parser). The
+/// script arrives on standard input and is not run: only parsed.
+/// </summary>
+public static class PowerShellSyntax
+{
+    public const string Checker = """
+        [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+        $s = [Console]::In.ReadToEnd()
+        $tokens = $null
+        $errors = $null
+        [void][System.Management.Automation.Language.Parser]::ParseInput($s, [ref]$tokens, [ref]$errors)
+        ConvertTo-Json -InputObject @($errors | ForEach-Object { 'Line {0}: {1}' -f $_.Extent.StartLineNumber, $_.Message }) -Compress
+        """;
+
+    public static string EncodedChecker => Convert.ToBase64String(Encoding.Unicode.GetBytes(Checker));
+
+    /// <summary>The errors printed by <see cref="Checker"/> (empty = the script is well written).</summary>
+    public static IReadOnlyList<string> ParseErrors(string output)
+    {
+        var json = output.Trim();
+        if (json.Length == 0 || json == "null")
+        {
+            return [];
+        }
+
+        using var doc = JsonDocument.Parse(json);
+        return doc.RootElement.ValueKind switch
+        {
+            JsonValueKind.Array => [.. doc.RootElement.EnumerateArray().Select(e => e.GetString() ?? "")],
+            JsonValueKind.String => [doc.RootElement.GetString() ?? ""],
+            _ => [],
+        };
+    }
 }
 
 /// <summary>Result of one computer.</summary>
@@ -200,14 +298,22 @@ public static partial class RemoteScripts
         $null = Wait-Job $job -Timeout ([int]$p.Timeout)
         $out = foreach ($c in $job.ChildJobs) {
             $values = [ordered]@{}
+            $lines = @()
             $err = ''
             try {
                 foreach ($d in @(Receive-Job $c -ErrorAction Stop)) {
+                    if ($null -eq $d) { continue }
+                    if ($d -is [string] -or $d -is [ValueType]) { $lines += "$d"; continue }
                     foreach ($prop in $d.PSObject.Properties) {
                         if ($prop.Name -notin 'PSComputerName', 'RunspaceId', 'PSShowComputerName', 'PSSourceJobInstanceId') { $values[$prop.Name] = "$($prop.Value)" }
                     }
                 }
             } catch { $err = $_.Exception.Message }
+            if ($lines.Count) {
+                $text = ($lines -join ' | ')
+                if ($text.Length -gt 4000) { $text = $text.Substring(0, 4000) + '...' }
+                $values['Output'] = $text
+            }
             if (-not $err -and $c.JobStateInfo.Reason) { $err = $c.JobStateInfo.Reason.Message }
             [pscustomobject]@{ Computer = $c.Location; State = "$($c.State)"; Values = $values; Error = $err }
         }

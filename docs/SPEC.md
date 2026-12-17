@@ -155,8 +155,12 @@ can run. Patterns are literal text with `{token}` placeholders.
 ## Remote commands (WinRM)
 
 Section **Remote commands**: choose an OU inside the master OU (tree), load its computers (optionally with
-sub-OUs), tick the ones to work on (filter, all / none / only enabled) and run one **predefined** command; there
-is no free-text command. It runs Windows PowerShell 5.1 (`powershell.exe` from System32) with `Invoke-Command
+sub-OUs), tick the ones to work on (filter, all / none / only enabled) and run a command: a **built-in** one, a
+**custom** one (Settings → Remote commands: name, description, kind and PowerShell script, reviewed once and
+reused; the kind decides the confirmation) or a **free command** typed at the moment. Custom and free scripts
+are syntax-checked on the operator's computer before anything is sent. A free command always gets the red
+warning, which says that Deckside cannot validate what it does; it can be turned off (`AllowFreeCommand`).
+A script that returns an object gives columns; text goes to the `Output` column. It runs Windows PowerShell 5.1 (`powershell.exe` from System32) with `Invoke-Command
 -AsJob`: the identity is the Windows session (Kerberos) or the account typed at login, whose password goes only
 on standard input. One line per computer: OK, FAILED, TIMEOUT or NOT_RUN, with the values as columns.
 

@@ -162,3 +162,105 @@ public class RemoteOperationTests
         Assert.Equal("", runner.Payload); // nothing was sent
     }
 }
+
+public class CustomRemoteCommandTests
+{
+    private static readonly CustomRemoteCommand Chrome = new()
+    {
+        Name = "Chrome version",
+        Description = "Installed version.",
+        Kind = RemoteCommandKind.Read,
+        Script = "[pscustomobject]@{ Chrome = '1.0' }",
+    };
+
+    [Fact]
+    public void Validation()
+    {
+        Assert.Empty(CustomRemoteCommand.Validate([Chrome]));
+        var problems = CustomRemoteCommand.Validate(
+        [
+            Chrome,
+            Chrome with { Description = "again" },
+            new() { Name = "Pending restart", Script = "x" }, // the English title of a built-in command
+            new() { Name = "Empty", Script = "  " },
+            new() { Name = " ", Script = "x" },
+            new() { Name = "Huge", Script = new string('x', CustomRemoteCommand.MaxScriptLength + 1) },
+        ]);
+        Assert.Equal(2, problems.Count(p => p.Contains("repeated", StringComparison.Ordinal)));
+        Assert.Contains(problems, p => p.Contains("empty", StringComparison.Ordinal));
+        Assert.Contains(problems, p => p.Contains("no name", StringComparison.Ordinal));
+        Assert.Contains(problems, p => p.Contains("20000", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Settings_round_trip_and_free_command_switch()
+    {
+        var settings = TestDomain.Settings with { Remote = new RemoteSettings { CustomCommands = [Chrome], AllowFreeCommand = false } };
+        var json = SettingsWriter.ToJson(settings);
+        var r = SettingsLoader.Parse(json);
+        Assert.Empty(r.Warnings);
+        Assert.Equal("Chrome version", Assert.Single(r.Settings.Remote.CustomCommands).Name);
+        Assert.Equal(RemoteCommandKind.Read, r.Settings.Remote.CustomCommands[0].Kind);
+        Assert.False(r.Settings.Remote.AllowFreeCommand);
+        Assert.Equal(json, SettingsWriter.ToJson(r.Settings));
+        Assert.True(new RemoteSettings().AllowFreeCommand);
+
+        var bad = SettingsLoader.Parse("""{ "Remote": { "CustomCommands": [ { "Name": "", "Script": "x" } ] } }""");
+        Assert.Contains(bad.Warnings, w => w.Key == "Remote.CustomCommands" && w.Code == "PROCEDURE_INVALID");
+    }
+
+    [Fact]
+    public void Custom_and_free_commands()
+    {
+        var custom = Chrome.ToCommand();
+        Assert.Equal("CUSTOM:Chrome version", custom.Code);
+        Assert.Equal(RemoteCommandKind.Read, custom.Kind);
+        var free = RemoteCommands.Free("Get-Process");
+        Assert.Equal(RemoteCommandKind.Disruptive, free.Kind); // never less than the strongest confirmation
+        Assert.Equal(RemoteCommands.FreeCode, free.Code);
+        Assert.Contains("$lines", RemoteScripts.Bootstrap, StringComparison.Ordinal); // text output becomes the Output column
+    }
+
+    [Fact]
+    public void Syntax_errors_from_the_checker()
+    {
+        Assert.Empty(PowerShellSyntax.ParseErrors(""));
+        Assert.Empty(PowerShellSyntax.ParseErrors("[]"));
+        Assert.Equal(["Line 1: Missing closing ')'"], PowerShellSyntax.ParseErrors("\"Line 1: Missing closing ')'\""));
+        Assert.Equal(2, PowerShellSyntax.ParseErrors("[\"Line 1: a\",\"Line 2: b\"]").Count);
+        Assert.DoesNotContain("Invoke-Expression", PowerShellSyntax.Checker, StringComparison.OrdinalIgnoreCase); // it only parses
+    }
+
+    [Fact]
+    public void Free_command_is_recorded_as_not_validated()
+    {
+        var directory = new RecordingDirectory(TestDomain.Standard());
+        var targets = RemoteCommandOperation.Computers(directory, TestDomain.Settings, TestDomain.ComputersOu, true, CancellationToken.None);
+        var root = Path.Combine(Path.GetTempPath(), "deckside-test-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var runner = new EchoRunner();
+            var (results, folder) = RemoteCommandOperation.Run(runner, TestDomain.Settings, TestDomain.ComputersOu, targets, RemoteCommands.Free("Get-Date"),
+                0, "", "op", null, null, TestDomain.Clock, new Translator("en"), root, CancellationToken.None);
+            Assert.All(results, r => Assert.Equal("text", r.Value("Output")));
+            Assert.Contains("could not validate", File.ReadAllText(Path.Combine(folder, "log.txt")), StringComparison.Ordinal);
+            Assert.Equal("Get-Date", File.ReadAllText(Path.Combine(folder, "script.ps1")).Trim());
+        }
+        finally
+        {
+            if (System.IO.Directory.Exists(root))
+            {
+                System.IO.Directory.Delete(root, true);
+            }
+        }
+    }
+
+    private sealed class EchoRunner : IRemoteRunner
+    {
+        public string Run(string payload, CancellationToken cancellation)
+        {
+            var computers = JsonDocument.Parse(payload).RootElement.GetProperty("Computers").EnumerateArray().Select(e => e.GetString()!);
+            return "[" + string.Join(",", computers.Select(c => "{\"Computer\":\"" + c + "\",\"State\":\"Completed\",\"Values\":{\"Output\":\"text\"},\"Error\":\"\"}")) + "]";
+        }
+    }
+}
