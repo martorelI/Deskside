@@ -264,3 +264,36 @@ public class CustomRemoteCommandTests
         }
     }
 }
+
+public class TargetSelectionTests
+{
+    [Fact]
+    public void None_then_single_clicks_select_again()
+    {
+        var s = new TargetSelection();
+        string[] shown = ["pc01", "pc02", "pc03"];
+        s.SetShown(shown, _ => true);   // All
+        Assert.Equal(3, s.Count);
+        s.SetShown(shown, _ => false);  // None
+        Assert.Equal(0, s.Count);
+        Assert.True(s.Toggle("pc02"));  // a single click after None ticks it
+        Assert.True(s.Contains("PC02"));
+        Assert.False(s.Toggle("pc02")); // and a second click unticks it
+        Assert.True(s.Toggle("pc03"));
+        Assert.Equal(1, s.Count);
+    }
+
+    [Fact]
+    public void All_with_a_filter_keeps_the_hidden_ones()
+    {
+        var s = new TargetSelection();
+        s.Toggle("pc09");
+        s.SetShown(["pc01", "pc02"], _ => true); // "All" while the filter hides pc09
+        Assert.Equal(3, s.Count);
+        s.SetShown(["pc01", "pc02"], h => h == "pc01"); // "Only enabled" on what is shown
+        Assert.True(s.Contains("pc09"));
+        Assert.False(s.Contains("pc02"));
+        s.Clear();
+        Assert.Equal(0, s.Count);
+    }
+}

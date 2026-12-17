@@ -40,7 +40,7 @@ internal sealed class RemotePage : Page
     private readonly Button run;
     private readonly Button openRecord;
     private List<RemoteTarget> targets = [];
-    private readonly HashSet<string> chosen = new(StringComparer.OrdinalIgnoreCase);
+    private readonly TargetSelection chosen = new();
     private IReadOnlyList<RemoteResult> last = [];
     private string lastCommand = "";
     private string lastRecord = "";
@@ -70,34 +70,29 @@ internal sealed class RemotePage : Page
 
         selectedCount.Margin = new Padding(12, 8, 0, 0);
         pick.Add(Make.Row(filter, all, none, enabled, selectedCount));
-        computers.ReadOnly = false;
-        computers.Columns.Add(new DataGridViewCheckBoxColumn { Name = "pick", HeaderText = "", Width = 40, AutoSizeMode = DataGridViewAutoSizeColumnMode.None });
+        // The check boxes are never edited by the grid (an edited cell keeps a stale value when "All" / "None"
+        // change it from code): a click or the space bar toggles the selection, and the cell only shows it.
+        computers.Columns.Add(new DataGridViewCheckBoxColumn { Name = "pick", HeaderText = "", Width = 40, AutoSizeMode = DataGridViewAutoSizeColumnMode.None, ReadOnly = true });
         foreach (var (key, title, weight) in new[] { ("name", S("Name"), 60), ("host", S("DNS name"), 110), ("os", S("Operating system"), 90), ("logon", S("Last logon"), 50), ("state", S("State"), 40) })
         {
             computers.Columns.Add(new DataGridViewTextBoxColumn { Name = key, HeaderText = title, ReadOnly = true, FillWeight = weight });
         }
 
-        computers.CurrentCellDirtyStateChanged += (_, _) =>
+        // MouseDown fires once per press (also for each press of a double click), so fast clicks are not lost.
+        computers.MouseDown += (_, e) =>
         {
-            if (computers.IsCurrentCellDirty)
+            var hit = computers.HitTest(e.X, e.Y);
+            if (e.Button == MouseButtons.Left && hit.Type == DataGridViewHitTestType.Cell && hit.ColumnIndex == 0 && hit.RowIndex >= 0)
             {
-                computers.CommitEdit(DataGridViewDataErrorContexts.Commit);
+                Toggle(computers.Rows[hit.RowIndex]);
             }
         };
-        computers.CellValueChanged += (_, e) =>
+        computers.KeyDown += (_, e) =>
         {
-            if (e.RowIndex >= 0 && e.ColumnIndex == 0 && computers.Rows[e.RowIndex].Tag is RemoteTarget t)
+            if (e.KeyCode == Keys.Space && computers.CurrentRow is { } row)
             {
-                if (computers.Rows[e.RowIndex].Cells[0].Value is true)
-                {
-                    chosen.Add(t.Host);
-                }
-                else
-                {
-                    chosen.Remove(t.Host);
-                }
-
-                UpdateCount();
+                Toggle(row);
+                e.Handled = e.SuppressKeyPress = true;
             }
         };
         pick.Add(Framed(computers, 280));
@@ -271,26 +266,28 @@ internal sealed class RemotePage : Page
         UpdateButtons();
     }
 
-    /// <summary>Ticks or unticks the computers shown (the filter applies).</summary>
+    /// <summary>Ticks or unticks the computers shown (the filter applies); the others keep their state.</summary>
     private void Tick(Func<RemoteTarget, bool> on)
     {
         foreach (DataGridViewRow row in computers.Rows)
         {
             if (row.Tag is RemoteTarget t)
             {
-                row.Cells[0].Value = on(t);
-                if (on(t))
-                {
-                    chosen.Add(t.Host);
-                }
-                else
-                {
-                    chosen.Remove(t.Host);
-                }
+                chosen.Set(t.Host, on(t));
+                row.Cells[0].Value = chosen.Contains(t.Host);
             }
         }
 
         UpdateButtons();
+    }
+
+    private void Toggle(DataGridViewRow row)
+    {
+        if (row.Tag is RemoteTarget t)
+        {
+            row.Cells[0].Value = chosen.Toggle(t.Host);
+            UpdateButtons();
+        }
     }
 
     private void UpdateCount() => selectedCount.Text = F("{0} of {1} selected", chosen.Count, targets.Count);
