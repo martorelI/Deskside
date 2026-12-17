@@ -35,6 +35,12 @@ internal sealed class AppState : IDisposable
 
     public bool IsConnected => connection is not null;
 
+    /// <summary>
+    /// The account typed at login (null with the Windows session), kept only in memory for this session so remote
+    /// commands use the same identity. Never written anywhere (security rule 5).
+    /// </summary>
+    public System.Net.NetworkCredential? SessionCredential { get; set; }
+
     /// <summary>The only way the pages reach the directory: every write is checked against the master OU.</summary>
     public GuardedDirectory Directory => guarded ?? throw new InvalidOperationException("Not connected.");
 
@@ -64,5 +70,9 @@ internal sealed class AppState : IDisposable
         return result.Warnings;
     }
 
-    public void Dispose() => connection?.Dispose();
+    public void Dispose()
+    {
+        SessionCredential = null;
+        connection?.Dispose();
+    }
 }

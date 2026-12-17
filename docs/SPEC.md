@@ -151,3 +151,21 @@ can run. Patterns are literal text with `{token}` placeholders.
 - Extra form attributes are an allow-list (`CreateUserPlanner.AllowedExtraAttributes`); anything that
   changes security (`userAccountControl`, `servicePrincipalName`, `scriptPath`...) is never written from a form.
 - Offboarding `description`: `Disabled {date} | {ticket} | {reason} | {operator}` (`{previous}` = old value).
+
+## Remote commands (WinRM)
+
+Section **Remote commands**: choose an OU inside the master OU (tree), load its computers (optionally with
+sub-OUs), tick the ones to work on (filter, all / none / only enabled) and run one **predefined** command; there
+is no free-text command. It runs Windows PowerShell 5.1 (`powershell.exe` from System32) with `Invoke-Command
+-AsJob`: the identity is the Windows session (Kerberos) or the account typed at login, whose password goes only
+on standard input. One line per computer: OK, FAILED, TIMEOUT or NOT_RUN, with the values as columns.
+
+| Kind | Commands | Confirmation |
+|---|---|---|
+| Read | Test connection, Last restart and uptime, Pending restart (CBS, Windows Update, file renames, computer rename, ConfigMgr), Operating system, Logged-on user, Free disk space, Last installed updates, Local administrators, Domain trust, Automatic services not running | none |
+| Change | Apply group policy (computer), Cancel a scheduled restart | yes / no |
+| Disruptive | Restart with warning (`shutdown /r /t <delay> /c <message>`, cancellable) | red warning with the list |
+
+After "Pending restart", one click ticks only the computers that answered `Pending = True`. Every run writes
+`Logs/REMOTE_<date>_<command>/` (computers, script, results.csv, log with operator and credential name). The
+settings section `Remote` holds throttle, time limit, HTTPS / port, and the default delay and message of a restart.

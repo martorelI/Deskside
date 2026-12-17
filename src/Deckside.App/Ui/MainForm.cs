@@ -71,6 +71,7 @@ internal sealed class MainForm : Form
         AddPage("☺", S("Users"), new ObjectListPage(this, ObjectListPage.Kind.Users));
         AddPage("▣", S("Computers"), new ObjectListPage(this, ObjectListPage.Kind.Computers));
         AddPage("⚿", "LAPS", new LapsPage(this));
+        AddPage("⌘", S("Remote commands"), new RemotePage(this));
         AddPage("⇥", S("Offboarding"), new OffboardingPage(this));
         AddPage("✚", S("Reports"), new ReportsPage(this));
         AddPage("☷", S("Profiles"), new PlannedPage(this, S("Profiles"), S("Group templates to assign or change on users and computers, only with groups inside the master OU.")));
@@ -78,7 +79,7 @@ internal sealed class MainForm : Form
         AddPage("ⓘ", S("About"), new AboutPage(this));
         RefreshConnection();
         // Without a usable master OU the operator lands on Settings.
-        Show(App.Directory.WriteBlockedReason() is null ? 0 : 6);
+        Show(App.Directory.WriteBlockedReason() is null ? 0 : pages.FindIndex(p => p.Page is SettingsPage));
         SetStatus(S("Ready."));
         ResumeLayout(true);
         FormClosing += (_, e) =>

@@ -10,21 +10,29 @@ Account expires	Caducidad de la cuenta
 Add it to the groups.	Agregarla a los grupos.
 Added to {0}	Agregada a {0}
 An object already exists with the DN {0}	Ya existe un objeto con el DN {0}
+Apply group policy	Aplicar directivas de grupo
 Assign / change profile	Asignar / cambiar perfil
 Attributes	Atributos
+Automatic services not running	Servicios automaticos detenidos
 Bad attempts	Intentos fallidos
 badPwdCount is kept per domain controller and is not replicated: the value is the one of the DC that was asked.	badPwdCount se guarda por controlador de dominio y no se replica: el valor es el del DC consultado.
 Base OU	OU base
+Cancel a scheduled restart	Cancelar un reinicio programado
+Cancels a restart scheduled with shutdown (for example by "Restart"). Exit code 1116 means there was none.	Cancela un reinicio programado con shutdown (por ejemplo con "Reiniciar"). El codigo 1116 significa que no habia ninguno.
+Checks that the computer answers by WinRM and shows its name and PowerShell version.	Comprueba que el equipo responde por WinRM y muestra su nombre y version de PowerShell.
 Choose at least one profile.	Elige al menos un perfil.
+Command: {0} ({1})	Comando: {0} ({1})
 Computer	Equipo
 Computers	Equipos
 Computers read	Equipos leidos
+Computers: {0}	Equipos: {0}
 Could not add it to {0}: {1}	No se pudo agregar a {0}: {1}
 Could not protect it from accidental deletion: {0}	No se pudo proteger contra eliminacion accidental: {0}
 Create computer	Alta de equipo
 Create the account disabled (userAccountControl = 514).	Crear la cuenta deshabilitada (userAccountControl = 514).
 Create user	Alta de usuario
 Created	Creado
+Credential: {0}	Credencial: {0}
 Days disabled	Dias deshabilitado
 Days expired	Dias caducada
 Days inactive	Dias inactivo
@@ -36,6 +44,8 @@ Disable and move	Deshabilitar y mover
 Disabled since	Deshabilitado desde
 Disabled users and computers	Usuarios y equipos deshabilitados
 Domain report	Reporte del dominio
+Domain trust (secure channel)	Confianza con el dominio (canal seguro)
+Edition, version, build (with the update revision), architecture and install date.	Edicion, version, compilacion (con la revision de actualizaciones), arquitectura y fecha de instalacion.
 Enable the account (userAccountControl = 512).	Habilitar la cuenta (userAccountControl = 512).
 Enabled	Habilitado
 Enabled computers whose operating system contains one of the texts of the settings.	Equipos habilitados cuyo sistema operativo contiene alguno de los textos de los ajustes.
@@ -50,6 +60,8 @@ Expired or expiring accounts	Cuentas caducadas o por caducar
 Expires on	Caduca el
 Expiry from msDS-UserPasswordExpiryTimeComputed (it honors fine-grained password policies). Includes disabled users.	Caducidad segun msDS-UserPasswordExpiryTimeComputed (respeta las directivas de contrasena especificas). Incluye usuarios deshabilitados.
 failed: {0}	fallo: {0}
+Free disk space	Espacio libre en disco
+Free space of every fixed disk, in GB and percent.	Espacio libre de cada disco fijo, en GB y en porcentaje.
 Generated	Generado
 Given name and first surname are required.	El nombre y el primer apellido son obligatorios.
 Group not found: {0}	No se encontro el grupo: {0}
@@ -66,13 +78,18 @@ Invalid account name: {0}	Nombre de cuenta invalido: {0}
 Invalid computer name (up to 15 letters, digits or '-'): {0}	Nombre de equipo invalido (hasta 15 letras, digitos o '-'): {0}
 Invalid group DN: {0}	DN de grupo invalido: {0}
 Last bad password	Ultima contrasena erronea
+Last installed updates	Ultimas actualizaciones instaladas
 last logon	ultimo inicio de sesion
 Last logon	Ultimo inicio de sesion
+Last restart and uptime	Ultimo reinicio y tiempo encendido
+Local administrators	Administradores locales
 Location	Ubicacion
 Locked out	Bloqueado
 Locked out or with bad passwords	Bloqueados o con contrasenas erroneas
 Locked since	Bloqueado desde
+Logged-on user	Usuario con sesion iniciada
 Machine password age (days)	Edad de la contrasena del equipo (dias)
+Members of the local Administrators group (found by its well-known SID, so it works in any language).	Miembros del grupo local Administradores (se localiza por su SID conocido, asi funciona en cualquier idioma).
 Move to	Mover a
 Moved to {0}	Movida a {0}
 Name	Nombre
@@ -86,14 +103,18 @@ NOTE	NOTA
 Nothing was created: {0}	No se creo nada: {0}
 Objects	Objetos
 Objects in excluded OUs	Objetos en OUs excluidas
+OK: {0}  Failed: {1}  Timeout: {2}  Not run: {3}	OK: {0}  Fallaron: {1}  Sin respuesta a tiempo: {2}  No ejecutados: {3}
 Operating system	Sistema operativo
 Operator	Operador
+Operator: {0}	Operador: {0}
 Other groups (not managed, untouched)	Otros grupos (no administrados, no se tocan)
+OU: {0}	OU: {0}
 password age	edad de la contrasena
 Password age (days)	Edad de la contrasena (dias)
 Password last set	Ultimo cambio de contrasena
 Password policy exceptions	Excepciones a la politica de contrasenas
 Passwords about to expire	Contrasenas por caducar
+Pending restart	Reinicio pendiente
 Profile not found: {0}	No se encontro el perfil: {0}
 Profiles	Perfiles
 Protect the account from accidental deletion.	Proteger la cuenta contra eliminacion accidental.
@@ -109,15 +130,21 @@ Reading the disable date of {0} of {1} disabled objects...	Leyendo la fecha de d
 Reading users of {0}...	Leyendo usuarios de {0}...
 Removed from {0}	Quitada de {0}
 Removes the protection from accidental deletion to move the account.	Quita la proteccion contra eliminacion accidental para mover la cuenta.
+Restart (with warning)	Reiniciar (con aviso)
 Rows	Filas
+Runs gpupdate /target:computer /force (computer policy only; users are not signed out).	Ejecuta gpupdate /target:computer /force (solo directivas de equipo; no se cierra la sesion de los usuarios).
+Schedules a restart with shutdown /r after the delay, showing the message to the signed-in user. It can be cancelled with "Cancel a scheduled restart".	Programa un reinicio con shutdown /r despues del retraso y muestra el mensaje al usuario con sesion. Se puede cancelar con "Cancelar un reinicio programado".
 Server	Servidor
+Services set to start automatically that are stopped.	Servicios configurados para iniciar automaticamente que estan detenidos.
 Set the initial password (encrypted connection; it is never logged).	Poner la contrasena inicial (conexion cifrada; nunca se registra).
 Steps	Pasos
+Stopped by the operator: the computers may or may not have run the command.	Detenido por el operador: los equipos pueden haber ejecutado o no el comando.
 Stopped: {0}	Detenido: {0}
 Stopped: {0}. The account exists but stays disabled; fix it and enable it by hand.	Detenido: {0}. La cuenta existe pero queda deshabilitada; corrigela y habilitala a mano.
 Summary	Resumen
 Table	Tabla
 Target OU	OU destino
+Test connection (WinRM)	Probar conexion (WinRM)
 The account could not be read back after creating it.	No se pudo releer la cuenta despues de crearla.
 The account is already in the disabled OU.	La cuenta ya esta en la OU de deshabilitados.
 The account is no longer at {0}. Nothing was changed; search it again.	La cuenta ya no esta en {0}. No se cambio nada; buscala de nuevo.
@@ -134,6 +161,7 @@ The group is outside the master OU, Deckside does not change it: {0}	El grupo es
 The last number was {0} ({1}).	El ultimo numero era {0} ({1}).
 The manager must be the DN of a user: {0}	El jefe debe ser el DN de un usuario: {0}
 The master OU is not configured.	La OU maestra no esta configurada.
+The most recent update (hotfix), when it was installed and how many were installed in the last 30 days.	La actualizacion (hotfix) mas reciente, cuando se instalo y cuantas se instalaron en los ultimos 30 dias.
 The name (CN) of the new account is empty.	El nombre (CN) de la cuenta nueva esta vacio.
 The name has characters that are not letters: {0}	El nombre tiene caracteres que no son letras: {0}
 The name {0} already exists in the domain; using {1}.	El nombre {0} ya existe en el dominio; se usa {1}.
@@ -151,6 +179,7 @@ The target OU of the offboarding procedure is not inside the master OU ({0}): {1
 The ticket is required.	El ticket es obligatorio.
 The UPN is already used: {0}	El UPN ya esta en uso: {0}
 The user must change the password at next logon.	El usuario debe cambiar la contrasena al iniciar sesion.
+The user signed in at the console, if any.	El usuario con sesion en la consola, si hay alguno.
 The users OU is not configured (or it is outside the master OU).	La OU de usuarios no esta configurada (o esta fuera de la OU maestra).
 the value does not have the expected format.	el valor no tiene el formato esperado.
 There are no more numbers in the pattern {0}.	Ya no quedan numeros en el patron {0}.
@@ -165,6 +194,10 @@ Users whose account end date (accountExpires) has passed or falls within the war
 Users with expired password	Usuarios con contrasena caducada
 Version	Version
 WARNING	AVISO
+When the computer was last started and how many days it has been on.	Cuando se encendio el equipo por ultima vez y cuantos dias lleva encendido.
+Whether the computer is waiting for a restart (servicing, Windows Update, file renames, computer rename, ConfigMgr) and its last restart.	Si el equipo espera un reinicio (mantenimiento, Windows Update, renombres de archivos, cambio de nombre, ConfigMgr) y su ultimo reinicio.
+Whether the computer still trusts the domain (Test-ComputerSecureChannel).	Si el equipo sigue confiando en el dominio (Test-ComputerSecureChannel).
+Windows session	Sesion de Windows
 With problems	Con problemas
 Yes	Si
 {0} '{1}' is already used by another object ({2}).	{0} '{1}' ya lo usa otro objeto ({2}).

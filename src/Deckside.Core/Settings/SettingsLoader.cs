@@ -66,6 +66,7 @@ public static class SettingsLoader
                 Offboarding = ReadSection(r, "Offboarding", new OffboardingSettings(), Plans.OffboardingPlanner.Validate),
                 UserCreation = ReadSection(r, "UserCreation", new Procedures.UserCreationSettings(), Procedures.UserCreationProcedure.Validate),
                 Report = ReadReport(r.Object("Report")),
+                Remote = ReadRemote(r.Object("Remote")),
                 DefaultComputerGroups = r.StringList("DefaultComputerGroups", DistinguishedName.IsValid),
                 ExtraProtectedGroups = r.StringList("ExtraProtectedGroups", v => v.Length > 0),
                 ProfilesFile = r.String("ProfilesFile", d.ProfilesFile, v => v.Length > 0 && v.IndexOfAny(Path.GetInvalidPathChars()) < 0),
@@ -178,6 +179,27 @@ public static class SettingsLoader
         }
 
         return value;
+    }
+
+    private static RemoteSettings ReadRemote(Reader? r)
+    {
+        var d = new RemoteSettings();
+        if (r is null)
+        {
+            return d;
+        }
+
+        var result = new RemoteSettings
+        {
+            ThrottleLimit = (int)r.Int64("ThrottleLimit", d.ThrottleLimit, 1, 256),
+            TimeoutSeconds = (int)r.Int64("TimeoutSeconds", d.TimeoutSeconds, 10, 3600),
+            UseSsl = r.Bool("UseSsl", d.UseSsl),
+            Port = (int)r.Int64("Port", d.Port, 0, 65535),
+            RestartDelaySeconds = (int)r.Int64("RestartDelaySeconds", d.RestartDelaySeconds, 0, Remote.RemoteScripts.MaxDelaySeconds),
+            RestartMessage = r.String("RestartMessage", d.RestartMessage, v => v.Length <= Remote.RemoteScripts.MaxMessageLength),
+        };
+        r.ReportUnknown();
+        return result;
     }
 
     private static ReportSettings ReadReport(Reader? r)
@@ -479,6 +501,15 @@ public static class SettingsWriter
             w.WriteNumber("BadPasswordThreshold", s.Report.BadPasswordThreshold);
             w.WriteNumber("MachinePasswordMaxDays", s.Report.MachinePasswordMaxDays);
             w.WriteBoolean("QueryAllDCs", s.Report.QueryAllDCs);
+            w.WriteEndObject();
+
+            w.WriteStartObject("Remote");
+            w.WriteNumber("ThrottleLimit", s.Remote.ThrottleLimit);
+            w.WriteNumber("TimeoutSeconds", s.Remote.TimeoutSeconds);
+            w.WriteBoolean("UseSsl", s.Remote.UseSsl);
+            w.WriteNumber("Port", s.Remote.Port);
+            w.WriteNumber("RestartDelaySeconds", s.Remote.RestartDelaySeconds);
+            w.WriteString("RestartMessage", s.Remote.RestartMessage);
             w.WriteEndObject();
 
             WriteList(w, "DefaultComputerGroups", s.DefaultComputerGroups);

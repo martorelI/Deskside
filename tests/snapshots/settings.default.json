@@ -190,6 +190,14 @@
     "MachinePasswordMaxDays": 60,
     "QueryAllDCs": false
   },
+  "Remote": {
+    "ThrottleLimit": 32,
+    "TimeoutSeconds": 120,
+    "UseSsl": false,
+    "Port": 0,
+    "RestartDelaySeconds": 300,
+    "RestartMessage": "This computer will restart for maintenance. Please save your work."
+  },
   "DefaultComputerGroups": [],
   "ExtraProtectedGroups": [],
   "ProfilesFile": "Profiles/profiles.json"

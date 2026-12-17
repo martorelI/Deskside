@@ -122,6 +122,7 @@ internal sealed class LoginForm : Form
         try
         {
             var directory = await Task.Run(() => LdapDirectory.Connect(options));
+            state.SessionCredential = options.UseCurrentWindowsSession ? null : new System.Net.NetworkCredential(options.UserName.Trim(), options.Password);
             password.Clear();
             state.Connected(directory);
             if (remember.Checked && (state.Settings.Server != options.Server || state.Settings.Port != options.Port || state.Settings.UseLdaps != options.UseLdaps))

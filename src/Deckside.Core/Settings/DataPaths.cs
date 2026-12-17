@@ -43,10 +43,11 @@ public sealed class DataPaths
             EvidenceKind.Offboarding => "OFFBOARD",
             EvidenceKind.Profile => "PROFILE",
             EvidenceKind.Report => "REPORT",
+            EvidenceKind.Remote => "REMOTE",
             _ => throw new ArgumentOutOfRangeException(nameof(kind)),
         };
         var safeKey = SafeFilePart(key);
-        return kind is EvidenceKind.Offboarding or EvidenceKind.Report
+        return kind is EvidenceKind.Offboarding or EvidenceKind.Report or EvidenceKind.Remote
             ? string.Join('_', new[] { prefix, stamp, safeKey }.Where(p => p.Length > 0))
             : string.Join('_', new[] { prefix, safeKey, stamp }.Where(p => p.Length > 0));
     }
@@ -72,4 +73,5 @@ public enum EvidenceKind
     Offboarding,
     Profile,
     Report,
+    Remote,
 }

@@ -58,6 +58,8 @@ public sealed record AppSettings
 
     public ReportSettings Report { get; init; } = new();
 
+    public RemoteSettings Remote { get; init; } = new();
+
     /// <summary>DNs of the groups proposed for every new computer.</summary>
     public IReadOnlyList<string> DefaultComputerGroups { get; init; } = [];
 
@@ -173,4 +175,25 @@ public sealed record ReportSettings
 
     /// <summary>Read <c>lastLogon</c> / <c>badPwdCount</c> from every DC (slower) instead of only the PDC emulator.</summary>
     public bool QueryAllDCs { get; init; }
+}
+
+/// <summary>Remote commands over WinRM (PowerShell remoting).</summary>
+public sealed record RemoteSettings
+{
+    /// <summary>Computers worked on at the same time.</summary>
+    public int ThrottleLimit { get; init; } = 32;
+
+    /// <summary>Time limit of a whole run; computers still running are reported as TIMEOUT.</summary>
+    public int TimeoutSeconds { get; init; } = 120;
+
+    /// <summary>WinRM over HTTPS (5986). Default: HTTP 5985 with Kerberos encryption.</summary>
+    public bool UseSsl { get; init; }
+
+    /// <summary>0 = default port.</summary>
+    public int Port { get; init; }
+
+    /// <summary>Proposed delay of "Restart" (the user sees the message during this time).</summary>
+    public int RestartDelaySeconds { get; init; } = 300;
+
+    public string RestartMessage { get; init; } = "This computer will restart for maintenance. Please save your work.";
 }

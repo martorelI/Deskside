@@ -19,6 +19,9 @@ USER_*/
 COMPUTER_*/
 OFFBOARD_*/
 PROFILE_*/
+REMOTE_*/
+REPORT_*/
+deckside-error.log
 
 # ---- Tests ----
 tests/out/

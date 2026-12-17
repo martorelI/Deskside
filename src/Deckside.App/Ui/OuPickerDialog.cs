@@ -9,14 +9,24 @@ namespace Deckside.App.Ui;
 [SupportedOSPlatform("windows")]
 internal static class OuPickerDialog
 {
+    /// <summary>One OU under (or equal to) <paramref name="baseOu"/>, or null if cancelled.</summary>
+    public static string? ChooseOne(IWin32Window owner, IDirectory directory, string baseOu, string current, string title)
+    {
+        var chosen = Show(owner, directory, baseOu, [current], title, single: true);
+        return chosen is { Count: 1 } ? chosen[0] : null;
+    }
+
     /// <summary>Returns the chosen OUs (only the top-most ones: a checked OU already covers its children), or null if cancelled.</summary>
-    public static IReadOnlyList<string>? Choose(IWin32Window owner, IDirectory directory, string baseOu, IReadOnlyList<string> current)
+    public static IReadOnlyList<string>? Choose(IWin32Window owner, IDirectory directory, string baseOu, IReadOnlyList<string> current) =>
+        Show(owner, directory, baseOu, current, S("OUs excluded from the reports"), single: false);
+
+    private static IReadOnlyList<string>? Show(IWin32Window owner, IDirectory directory, string baseOu, IReadOnlyList<string> current, string title, bool single)
     {
         using var f = new Form
         {
             AutoScaleDimensions = new SizeF(96F, 96F),
             AutoScaleMode = AutoScaleMode.Dpi,
-            Text = S("OUs excluded from the reports"),
+            Text = title,
             StartPosition = FormStartPosition.CenterParent,
             FormBorderStyle = FormBorderStyle.Sizable,
             MinimizeBox = false,
@@ -26,8 +36,8 @@ internal static class OuPickerDialog
             BackColor = Theme.Surface,
             Font = Theme.Body,
         };
-        var tree = new TreeView { Dock = DockStyle.Fill, CheckBoxes = true, BorderStyle = BorderStyle.None, Font = Theme.Body, HideSelection = false, ItemHeight = 24 };
-        var note = Make.Note(F("Check the OUs to leave out, with everything below them. Base: {0}", baseOu));
+        var tree = new TreeView { Dock = DockStyle.Fill, CheckBoxes = !single, BorderStyle = BorderStyle.None, Font = Theme.Body, HideSelection = false, ItemHeight = 24 };
+        var note = Make.Note(single ? F("Choose an OU. Base: {0}", baseOu) : F("Check the OUs to leave out, with everything below them. Base: {0}", baseOu));
         note.Dock = DockStyle.Top;
         var status = Make.Note(S("Reading the OUs..."));
         status.Dock = DockStyle.Bottom;
@@ -61,6 +71,11 @@ internal static class OuPickerDialog
                 }
 
                 Fill(tree, baseOu, ous, current);
+                if (single)
+                {
+                    tree.SelectedNode = Find(tree.Nodes, current.FirstOrDefault() ?? "") ?? tree.Nodes[0];
+                    tree.SelectedNode.EnsureVisible();
+                }
                 status.Text = F("{0} OUs.", ous.Count);
                 ok.Enabled = true;
             }
@@ -79,9 +94,32 @@ internal static class OuPickerDialog
             return null;
         }
 
+        if (single)
+        {
+            return tree.SelectedNode?.Tag is string dn ? [dn] : null;
+        }
+
         var chosen = new List<string>();
         Collect(tree.Nodes, chosen);
         return chosen;
+    }
+
+    private static TreeNode? Find(TreeNodeCollection nodes, string dn)
+    {
+        foreach (TreeNode n in nodes)
+        {
+            if (n.Tag is string tag && DistinguishedName.IsValid(dn) && DistinguishedName.AreEqual(tag, dn))
+            {
+                return n;
+            }
+
+            if (Find(n.Nodes, dn) is { } found)
+            {
+                return found;
+            }
+        }
+
+        return null;
     }
 
     private static void Fill(TreeView tree, string baseOu, IReadOnlyList<DirectoryObject> ous, IReadOnlyList<string> current)
