@@ -25,6 +25,7 @@ public class RemoteScriptsTests
         var restart = RemoteCommands.Find("RESTART")!;
         var script = RemoteScripts.Render(restart, 999999, "Save your work'; Remove-Item C:\\ -Recurse; '\r\nbye");
         Assert.Contains("/t 86400", script, StringComparison.Ordinal);                       // clamped
+        Assert.DoesNotContain("/d ", script, StringComparison.Ordinal);                      // same as the command that shows the centered warning
         Assert.Contains("/c 'Save your work''; Remove-Item C:\\ -Recurse; ''bye'", script, StringComparison.Ordinal); // quote doubled, newline removed
         Assert.Equal(RemoteScripts.MaxMessageLength, RemoteScripts.SafeMessage(new string('x', 500)).Length);
         Assert.Contains("/t 0 ", RemoteScripts.Render(restart, -5, "m"), StringComparison.Ordinal);

@@ -193,7 +193,7 @@ public sealed record RemoteSettings
     public int Port { get; init; }
 
     /// <summary>Proposed delay of "Restart" (the user sees the message during this time).</summary>
-    public int RestartDelaySeconds { get; init; } = 300;
+    public int RestartDelaySeconds { get; init; } = 600;
 
     public string RestartMessage { get; init; } = "This computer will restart for maintenance. Please save your work.";
 

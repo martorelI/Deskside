@@ -41,7 +41,7 @@ internal sealed class SettingsPage : Page
     private readonly NumericUpDown remoteTimeout = Make.Number(120, 10, 3600);
     private readonly CheckBox remoteSsl = Make.Check(S("WinRM over HTTPS"));
     private readonly NumericUpDown remotePort = Make.Number(0, 0, 65535);
-    private readonly NumericUpDown restartDelay = Make.Number(300, 0, Deckside.Core.Remote.RemoteScripts.MaxDelaySeconds);
+    private readonly NumericUpDown restartDelay = Make.Number(600, 0, Deckside.Core.Remote.RemoteScripts.MaxDelaySeconds);
     private readonly TextBox restartMessage = Make.Input(width: 560);
     private readonly CheckBox allowFree = Make.Check(S("Offer the free command (typed at the moment, not validated)"));
     private readonly TextBox customJson = ProcedureEditor();

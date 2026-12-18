@@ -195,7 +195,7 @@
     "TimeoutSeconds": 120,
     "UseSsl": false,
     "Port": 0,
-    "RestartDelaySeconds": 300,
+    "RestartDelaySeconds": 600,
     "RestartMessage": "This computer will restart for maintenance. Please save your work.",
     "AllowFreeCommand": true,
     "CustomCommands": []

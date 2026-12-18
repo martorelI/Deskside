@@ -23,7 +23,7 @@ internal sealed class RemotePage : Page
     private readonly ComboBox command;
     private readonly Label description = Make.Note("");
     private readonly Label kind = Make.Label("", Theme.BodyBold);
-    private readonly NumericUpDown delay = Make.Number(300, 0, RemoteScripts.MaxDelaySeconds);
+    private readonly NumericUpDown delay = Make.Number(600, 0, RemoteScripts.MaxDelaySeconds);
     private readonly TextBox message = Make.Input(width: 520);
     private readonly Fields parameters = new(150);
     private readonly TextBox freeScript = new()

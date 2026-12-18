@@ -129,7 +129,7 @@ public static class RemoteCommands
             """),
 
         new("RESTART", "Restart (with warning)", "Schedules a restart with shutdown /r after the delay, showing the message to the signed-in user. It can be cancelled with \"Cancel a scheduled restart\".", RemoteCommandKind.Disruptive, """
-            shutdown.exe /r /t {delay} /d p:0:0 /c '{message}' 2>&1 | Out-Null
+            shutdown.exe /r /t {delay} /c '{message}' 2>&1 | Out-Null
             [pscustomobject][ordered]@{ Scheduled = ($LASTEXITCODE -eq 0); At = (Get-Date).AddSeconds({delay}).ToString('yyyy-MM-dd HH:mm'); ExitCode = $LASTEXITCODE }
             """),
     ];
